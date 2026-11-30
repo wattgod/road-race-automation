@@ -150,16 +150,29 @@ class TestHomepageSEO:
 
 class TestSitemapIntegrity:
     def test_every_race_in_sitemap(self, race_index, sitemap_text):
-        """Every race in race-index.json must have a URL in the sitemap."""
+        """Every active, non-excluded race in race-index.json must have a URL in the sitemap."""
+        import sys
+        sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
+        from generate_sitemap import load_excluded_slugs
+
+        excluded = load_excluded_slugs(PROJECT_ROOT / "race-data")
         missing = []
+        leaked = []
         for race in race_index:
             slug = race.get("slug", "")
             expected_url = f"/race/{slug}/"
-            if expected_url not in sitemap_text:
+            if slug in excluded:
+                if expected_url in sitemap_text:
+                    leaked.append(slug)
+            elif expected_url not in sitemap_text:
                 missing.append(slug)
         assert not missing, (
-            f"{len(missing)} races missing from sitemap (first 10): "
+            f"{len(missing)} active races missing from sitemap (first 10): "
             f"{missing[:10]}"
+        )
+        assert not leaked, (
+            f"{len(leaked)} defunct/cancelled/flagged races leaked into sitemap: "
+            f"{leaked[:10]}"
         )
 
     def test_no_duplicate_page_urls(self, sitemap_text):

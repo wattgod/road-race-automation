@@ -217,6 +217,8 @@
         }
       }
       // Trigger conditional fields
+      var unitChoice = form.querySelector('input[name="unitSystem"]:checked');
+      if (unitChoice) unitChoice.dispatchEvent(new Event('change', { bubbles: true }));
       var powerOrHr = form.querySelector('input[name="powerOrHr"]:checked');
       if (powerOrHr) powerOrHr.dispatchEvent(new Event('change', { bubbles: true }));
       if (sexSelect) sexSelect.dispatchEvent(new Event('change'));
@@ -246,7 +248,10 @@
     intervalDays: 'interval_days',
     daysOff: 'off_days',
     roadCategory: 'road_category',
-    powerBand: 'power_band'
+    powerBand: 'power_band',
+    unitSystem: 'unit_system',
+    weightKg: 'weight_kg',
+    heightCm: 'height_cm'
   };
 
   function mapToWorkerFormat(data) {
@@ -316,12 +321,12 @@
           '<label>Distance</label>' +
           '<select name="race_' + index + '_distance">' +
             '<option value="">Select</option>' +
-            '<option value="50">~50 mi</option>' +
-            '<option value="75">~75 mi</option>' +
-            '<option value="100">~100 mi</option>' +
-            '<option value="130">~130 mi</option>' +
-            '<option value="150">~150 mi</option>' +
-            '<option value="200">200+ mi</option>' +
+            '<option value="50">~50 mi / 80 km</option>' +
+            '<option value="75">~75 mi / 120 km</option>' +
+            '<option value="100">~100 mi / 160 km</option>' +
+            '<option value="130">~130 mi / 210 km</option>' +
+            '<option value="150">~150 mi / 240 km</option>' +
+            '<option value="200">200+ mi / 320+ km</option>' +
           '</select>' +
         '</div>' +
         formatField +
@@ -387,49 +392,134 @@
   addRace(); // First race by default
   addRaceBtn.addEventListener('click', addRace);
 
-  // ---- Pre-populate from ?race= URL param ----
+  // ---- Pre-populate from ?race=, ?hours=, ?level= URL params ----
+  function nearestDistanceBucket(distanceMi) {
+    var mi = parseFloat(distanceMi);
+    if (!mi || isNaN(mi) || mi <= 0) return '';
+    var buckets = [50, 75, 100, 130, 150, 200];
+    var best = buckets[0];
+    var bestDiff = Math.abs(mi - best);
+    for (var i = 1; i < buckets.length; i++) {
+      var diff = Math.abs(mi - buckets[i]);
+      if (diff < bestDiff) {
+        best = buckets[i];
+        bestDiff = diff;
+      }
+    }
+    return String(best);
+  }
+
+  function mapHoursParam(rawHours) {
+    if (!rawHours) return '';
+    var clean = String(rawHours).trim();
+    var valid = ['3-5', '5-7', '7-10', '10-12', '12-15', '15+'];
+    if (valid.indexOf(clean) !== -1) return clean;
+    var num = parseFloat(clean);
+    if (isNaN(num) || num <= 0) return '';
+    if (num <= 5) return '3-5';
+    if (num <= 7) return '5-7';
+    if (num <= 10) return '7-10';
+    if (num <= 12) return '10-12';
+    if (num <= 15) return '12-15';
+    return '15+';
+  }
+
   (function prefillFromURL() {
-    var params = new URLSearchParams(window.location.search);
-    var raceSlug = params.get('race');
-    // The entry race is attribution, not necessarily the A race named in the review.
-    if (!raceSlug || GOALS_MODE) return;
+    var urlParams = new URLSearchParams(window.location.search);
+    if (GOALS_MODE) return;
+
+    var hoursParam = mapHoursParam(urlParams.get('hours'));
+    if (hoursParam) {
+      var hoursField = form.querySelector('select[name="weeklyHours"]');
+      if (hoursField && !hoursField.value) hoursField.value = hoursParam;
+    }
+
+    var levelParam = (urlParams.get('level') || urlParams.get('experience') || '').trim().toLowerCase();
+    if (levelParam) {
+      var yearsMap = {
+        beginner: '1-2', novice: '1-2', ayahuasca: '1-2',
+        intermediate: '3-5', finisher: '3-5',
+        advanced: '5-10', compete: '5-10', podium: '5-10'
+      };
+      var goalMap = {
+        beginner: 'survive', ayahuasca: 'survive', survive: 'survive',
+        intermediate: 'finish-strong', finisher: 'finish-strong', 'finish-strong': 'finish-strong',
+        advanced: 'compete', compete: 'compete',
+        podium: 'podium'
+      };
+      var yearsField = form.querySelector('select[name="yearsCycling"]');
+      if (yearsField && !yearsField.value && yearsMap[levelParam]) {
+        yearsField.value = yearsMap[levelParam];
+      }
+      var goalField = form.querySelector('select[name="race_0_goal"]');
+      if (goalField && !goalField.value && goalMap[levelParam]) {
+        goalField.value = goalMap[levelParam];
+      }
+    }
+
+    var raceSlug = urlParams.get('race');
+    var urlRaceDate = urlParams.get('race_date') || '';
+    if (!raceSlug) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(urlRaceDate)) {
+        var directDateField = form.querySelector('input[name="race_0_date"]');
+        if (directDateField && !directDateField.value) directDateField.value = urlRaceDate;
+        updatePriceDisplay();
+      }
+      return;
+    }
     prefilledRaceSlug = raceSlug;
 
-    // Humanize slug as fallback name: "unbound-200" → "Unbound 200"
+    // Humanize slug as fallback name: "triple-bypass" → "Triple Bypass"
     var fallbackName = raceSlug.replace(/-/g, ' ').replace(/\b\w/g, function(c) { return c.toUpperCase(); });
 
-    // Try to fetch race-index.json for accurate display name + date.
-    // Static site path (no /wp-content/ on roadielabs.com) — matches
-    // road-labs-search.js DATA_URL.
-    fetch('/search/race-index.json')
-      .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function(races) {
-        var match = races.find(function(r) { return r.slug === raceSlug; });
-        prefilledRaceName = match ? match.name : fallbackName;
-        var nameField = form.querySelector('input[name="race_0_name"]');
-        if (nameField && !nameField.value) {
-          nameField.value = prefilledRaceName;
+    function applyRacePrefill(match, raceDates) {
+      prefilledRaceName = match ? match.name : fallbackName;
+      var nameField = form.querySelector('input[name="race_0_name"]');
+      if (nameField && !nameField.value) {
+        nameField.value = prefilledRaceName;
+      }
+      var dateCandidate = (raceDates && raceDates[raceSlug])
+        || (match && (match.race_date || match.date_iso))
+        || urlRaceDate;
+      if (dateCandidate && /^\d{4}-\d{2}-\d{2}$/.test(dateCandidate)) {
+        var dateField = form.querySelector('input[name="race_0_date"]');
+        if (dateField && !dateField.value) {
+          dateField.value = dateCandidate;
         }
-        var priorityField = form.querySelector('select[name="race_0_priority"]');
-        if (priorityField && !priorityField.value) {
-          priorityField.value = 'A';
+      }
+      if (match && match.distance_mi) {
+        var distBucket = nearestDistanceBucket(match.distance_mi);
+        var distField = form.querySelector('select[name="race_0_distance"]');
+        if (distField && !distField.value && distBucket) {
+          distField.value = distBucket;
         }
-        updatePriceDisplay();
-        track('tp_race_prefill', { race_slug: raceSlug, matched: !!match });
-      })
-      .catch(function() {
-        // Fallback: use humanized slug
-        prefilledRaceName = fallbackName;
-        var nameField = form.querySelector('input[name="race_0_name"]');
-        if (nameField && !nameField.value) {
-          nameField.value = fallbackName;
-        }
-        var priorityField = form.querySelector('select[name="race_0_priority"]');
-        if (priorityField && !priorityField.value) {
-          priorityField.value = 'A';
-        }
-        track('tp_race_prefill', { race_slug: raceSlug, matched: false });
+      }
+      var priorityField = form.querySelector('select[name="race_0_priority"]');
+      if (priorityField && !priorityField.value) {
+        priorityField.value = 'A';
+      }
+      updatePriceDisplay();
+      track('tp_race_prefill', {
+        race_slug: raceSlug,
+        matched: !!match,
+        date_prefilled: !!(dateCandidate && /^\d{4}-\d{2}-\d{2}$/.test(dateCandidate))
       });
+    }
+
+    // Fetch race-index.json + race-dates.json in parallel for accurate name, date, and distance.
+    var indexReq = fetch('/search/race-index.json')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+    var datesReq = fetch('/race-dates.json')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .catch(function() { return null; });
+
+    Promise.all([indexReq, datesReq]).then(function(results) {
+      var races = Array.isArray(results[0]) ? results[0] : [];
+      var raceDates = results[1] && typeof results[1] === 'object' ? results[1] : null;
+      var match = races.find(function(r) { return r.slug === raceSlug; }) || null;
+      applyRacePrefill(match, raceDates);
+    });
   })();
 
   // ---- Update price when race fields change ----
@@ -452,20 +542,64 @@
     });
   });
 
-  // ---- W/kg calculation ----
+  // ---- Metric / Imperial unit toggle & W/kg calculation ----
   var ftpInput = document.getElementById('ftpInput');
   var weightInput = document.querySelector('input[name="weight"]');
+  var weightKgInput = document.querySelector('input[name="weightKg"]');
+  var heightFeetInput = document.querySelector('input[name="heightFeet"]');
+  var heightInchesInput = document.querySelector('input[name="heightInches"]');
+  var heightCmInput = document.querySelector('input[name="heightCm"]');
+  var weightImperialGroup = document.getElementById('weight-imperial-group');
+  var weightMetricGroup = document.getElementById('weight-metric-group');
+  var heightImperialGroup = document.getElementById('height-imperial-group');
+  var heightMetricGroup = document.getElementById('height-metric-group');
+  var unitRadios = document.querySelectorAll('input[name="unitSystem"]');
   var sexSelect = document.querySelector('select[name="sex"]');
   var pwCalc = document.getElementById('pwCalc');
   var wkgValue = document.getElementById('wkgValue');
   var catValue = document.getElementById('catValue');
 
+  function currentUnitSystem() {
+    var checked = form.querySelector('input[name="unitSystem"]:checked');
+    return checked ? checked.value : 'imperial';
+  }
+
+  function applyUnitSystem(unit) {
+    var isMetric = unit === 'metric';
+    if (weightImperialGroup) weightImperialGroup.style.display = isMetric ? 'none' : '';
+    if (weightMetricGroup) weightMetricGroup.style.display = isMetric ? '' : 'none';
+    if (heightImperialGroup) heightImperialGroup.style.display = isMetric ? 'none' : '';
+    if (heightMetricGroup) heightMetricGroup.style.display = isMetric ? '' : 'none';
+    if (!GOALS_MODE) {
+      if (weightInput) weightInput.required = !isMetric;
+      if (heightFeetInput) heightFeetInput.required = !isMetric;
+      if (heightInchesInput) heightInchesInput.required = !isMetric;
+      if (weightKgInput) weightKgInput.required = isMetric;
+      if (heightCmInput) heightCmInput.required = isMetric;
+    }
+    calculateWkg();
+  }
+
+  unitRadios.forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      applyUnitSystem(this.value);
+    });
+  });
+
+  function getWeightKg() {
+    if (currentUnitSystem() === 'metric' && weightKgInput) {
+      var kg = parseFloat(weightKgInput.value);
+      return kg > 0 ? kg : 0;
+    }
+    var lbs = parseFloat(weightInput ? weightInput.value : '');
+    return lbs > 0 ? lbs * 0.453592 : 0;
+  }
+
   function calculateWkg() {
     var ftp = parseFloat(ftpInput ? ftpInput.value : '');
-    var weightLbs = parseFloat(weightInput ? weightInput.value : '');
+    var weightKg = getWeightKg();
     var sex = sexSelect ? sexSelect.value : '';
-    if (ftp && weightLbs) {
-      var weightKg = weightLbs * 0.453592;
+    if (ftp && weightKg) {
       var wkg = (ftp / weightKg).toFixed(2);
       wkgValue.textContent = wkg;
       var w = parseFloat(wkg);
@@ -492,6 +626,7 @@
 
   if (ftpInput) ftpInput.addEventListener('input', calculateWkg);
   if (weightInput) weightInput.addEventListener('input', calculateWkg);
+  if (weightKgInput) weightKgInput.addEventListener('input', calculateWkg);
   if (sexSelect) sexSelect.addEventListener('change', calculateWkg);
 
   // ---- Menstrual cycle fields (sex = female) ----
@@ -624,10 +759,6 @@
         sections_reached: Object.keys(sectionsSeen).length,
         last_section: Object.keys(sectionsSeen).pop() || '0'
       });
-      // Beacon for reliability
-      if (navigator.sendBeacon && typeof gtag === 'function') {
-        navigator.sendBeacon('https://www.google-analytics.com/collect', '');
-      }
     }
   });
 
@@ -706,8 +837,22 @@
     data.intervalDays = getCheckboxValues('intervalDays');
     data.daysOff = getCheckboxValues('daysOff');
 
-    if (ftpInput && ftpInput.value && weightInput && weightInput.value) {
-      var wKg = parseFloat(weightInput.value) * 0.453592;
+    // Normalize metric inputs into the imperial fields expected by checkout
+    if (currentUnitSystem() === 'metric') {
+      var parsedKg = parseFloat(data.weightKg);
+      if (parsedKg > 0) {
+        data.weight = String(Math.round(parsedKg / 0.453592));
+      }
+      var parsedCm = parseFloat(data.heightCm);
+      if (parsedCm > 0) {
+        var totalInches = Math.round(parsedCm / 2.54);
+        data.heightFeet = String(Math.floor(totalInches / 12));
+        data.heightInches = String(totalInches % 12);
+      }
+    }
+
+    var wKg = getWeightKg();
+    if (ftpInput && ftpInput.value && wKg) {
       data.pwRatio = (parseFloat(ftpInput.value) / wKg).toFixed(2);
       data.powerBand = catValue ? catValue.textContent : '';
     }

@@ -192,7 +192,9 @@ class TestNoRetiredTermsNearOffer:
     def test_race_page_offer(self, race):
         from generate_neo_brutalist import build_custom_plan_offer, generate_page
         offer = build_custom_plan_offer(race)
-        assert plan_offer.PRICE_LINE_UPPER in offer
+        # Eligible upcoming road races promote Endure Labs as primary offer.
+        assert 'data-cta="endure_plan"' in offer
+        assert "$24/MONTH" in offer
         assert_clean(offer, "race page offer")
         html = generate_page(race)
         assert_clean(_section(html, 'data-measure-section="custom-plan"', "</section>"),
@@ -200,7 +202,9 @@ class TestNoRetiredTermsNearOffer:
 
     def test_race_page_offer_is_rate_only(self, race):
         from generate_neo_brutalist import build_custom_plan_offer
-        offer = build_custom_plan_offer(race)
+        # Undated/ineligible active races fall back to the rate-only custom plan offer.
+        undated = {**race, "vitals": {**race["vitals"], "date_specific": "2027: TBD"}}
+        offer = build_custom_plan_offer(undated)
         assert "$49.99 / FOUR WEEKS" in offer
         assert "data-plan-quote" not in offer
         assert "Ends after race week" in offer

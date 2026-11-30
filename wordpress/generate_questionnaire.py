@@ -618,6 +618,20 @@ def build_form_html() -> str:
         </div>
         <p class="gg-section-desc">Basic info to help calibrate your plan. Used for zone calculations and recovery planning.</p>
 
+        <div class="gg-form-group" style="margin-bottom: 1rem;">
+          <label>Preferred Units</label>
+          <div class="gg-radio-group">
+            <div class="gg-radio-option">
+              <input type="radio" name="unitSystem" id="units-imperial" value="imperial" checked>
+              <label for="units-imperial">Imperial (lbs / ft-in)</label>
+            </div>
+            <div class="gg-radio-option">
+              <input type="radio" name="unitSystem" id="units-metric" value="metric">
+              <label for="units-metric">Metric (kg / cm)</label>
+            </div>
+          </div>
+        </div>
+
         <div class="gg-form-row quad">
           <div class="gg-form-group">
             <label>Sex <span class="required">*</span></label>
@@ -631,11 +645,15 @@ def build_form_html() -> str:
             <label>Age <span class="required">*</span></label>
             <input type="number" name="age" required min="16" max="90" placeholder="35">
           </div>
-          <div class="gg-form-group">
+          <div class="gg-form-group" id="weight-imperial-group">
             <label>Weight (lbs) <span class="required">*</span></label>
             <input type="number" name="weight" required min="80" max="350" placeholder="165">
           </div>
-          <div class="gg-form-group">
+          <div class="gg-form-group" id="weight-metric-group" style="display: none;">
+            <label>Weight (kg) <span class="required">*</span></label>
+            <input type="number" name="weightKg" id="weightKgInput" min="35" max="160" step="0.5" placeholder="75">
+          </div>
+          <div class="gg-form-group" id="height-imperial-group">
             <label>Height <span class="required">*</span></label>
             <div class="gg-height-row">
               <input type="number" name="heightFeet" required min="4" max="7" placeholder="5">
@@ -643,6 +661,10 @@ def build_form_html() -> str:
               <input type="number" name="heightInches" required min="0" max="11" placeholder="10">
               <span>in</span>
             </div>
+          </div>
+          <div class="gg-form-group" id="height-metric-group" style="display: none;">
+            <label>Height (cm) <span class="required">*</span></label>
+            <input type="number" name="heightCm" id="heightCmInput" min="120" max="220" placeholder="178">
           </div>
         </div>
 
@@ -754,17 +776,17 @@ def build_form_html() -> str:
         <p class="gg-section-desc">Helps me understand your starting point. Don't worry if you don't have power data.</p>
 
         <div class="gg-form-group" style="margin-bottom: 1rem;">
-          <label>Current USA Cycling Road Category</label>
+          <label>Road Racing Category / Rider Level</label>
           <select name="roadCategory">
             <option value="">Select (optional)</option>
-            <option value="unlicensed">Unlicensed / not sure</option>
-            <option value="cat_5">Novice / Cat 5</option>
-            <option value="cat_4">Cat 4</option>
-            <option value="cat_3">Cat 3</option>
-            <option value="cat_2">Cat 2</option>
-            <option value="cat_1">Cat 1</option>
+            <option value="unlicensed">Gran Fondo / Sportive / Unlicensed</option>
+            <option value="cat_5">Novice / Cat 5 (First-time racer)</option>
+            <option value="cat_4">Cat 4 / Club / Regional</option>
+            <option value="cat_3">Cat 3 / Experienced Amateur</option>
+            <option value="cat_2">Cat 2 / Competitive Amateur / National</option>
+            <option value="cat_1">Cat 1 / Elite / Pro</option>
           </select>
-          <small>License category is based on racing experience and results, not W/kg.</small>
+          <small>License category is based on racing experience and results, not W/kg. Gran fondo and sportive riders can select Unlicensed.</small>
         </div>
 
         <div class="gg-form-group">

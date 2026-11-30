@@ -168,6 +168,31 @@ def load_special_pages(project_root: Path) -> list:
     return slugs
 
 
+def load_excluded_slugs(data_dir: Path) -> set:
+    """Return race slugs excluded from the sitemap (defunct, cancelled, or catalog-flagged)."""
+    excluded = set()
+    if not data_dir or not data_dir.exists():
+        return excluded
+    for f in data_dir.glob("*.json"):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError):
+            continue
+        race = data.get("race", data)
+        eligibility_status = str((race.get("eligibility") or {}).get("status") or "").strip().lower()
+        flags = race.get("catalog_flags") or {}
+        if (
+            eligibility_status in ("defunct", "cancelled")
+            or flags.get("discipline_mismatch")
+            or flags.get("duplicate_of")
+        ):
+            excluded.add(f.stem)
+            slug = race.get("slug")
+            if slug:
+                excluded.add(slug)
+    return excluded
+
+
 def load_race_photos(data_dir: Path) -> dict:
     """Load photo data from race JSONs for image sitemap entries.
 
@@ -202,8 +227,10 @@ def generate_sitemap(race_index: list, output_path: Path, data_dir: Path = None,
     urlset.set('xmlns', 'http://www.sitemaps.org/schemas/sitemap/0.9')
     urlset.set('xmlns:image', 'http://www.google.com/schemas/sitemap-image/1.1')
 
-    # Pre-load race photos for image sitemap entries
+    # Pre-load race photos and excluded (defunct/cancelled/catalog-flagged) slugs
     race_photos = load_race_photos(data_dir) if data_dir else {}
+    effective_data_dir = data_dir if data_dir is not None else (project_root / "race-data")
+    excluded_slugs = load_excluded_slugs(effective_data_dir)
 
     # Homepage
     url = SubElement(urlset, 'url')
@@ -284,7 +311,7 @@ def generate_sitemap(race_index: list, output_path: Path, data_dir: Path = None,
         SubElement(url, 'priority').text = '0.8'
 
     # Training-plan pages (northstar P2 — commercial-intent SEO)
-    plan_slugs = load_plan_page_slugs(project_root)
+    plan_slugs = [s for s in load_plan_page_slugs(project_root) if s not in excluded_slugs]
     for slug in plan_slugs:
         url = SubElement(urlset, 'url')
         SubElement(url, 'loc').text = f"{SITE_BASE_URL}/race/{slug}/training-plan/"
@@ -293,7 +320,7 @@ def generate_sitemap(race_index: list, output_path: Path, data_dir: Path = None,
         SubElement(url, 'priority').text = '0.8'
 
     # Per-race prep-kit pages
-    prep_kit_slugs = load_prep_kit_slugs(project_root, race_index)
+    prep_kit_slugs = [s for s in load_prep_kit_slugs(project_root, race_index) if s not in excluded_slugs]
     for slug in prep_kit_slugs:
         url = SubElement(urlset, 'url')
         SubElement(url, 'loc').text = f"{SITE_BASE_URL}/race/{slug}/prep-kit/"
@@ -302,7 +329,7 @@ def generate_sitemap(race_index: list, output_path: Path, data_dir: Path = None,
         SubElement(url, 'priority').text = '0.6'
 
     # Tire guide pages
-    tire_slugs = load_tire_slugs(project_root)
+    tire_slugs = [s for s in load_tire_slugs(project_root) if s not in excluded_slugs]
     for slug in tire_slugs:
         url = SubElement(urlset, 'url')
         SubElement(url, 'loc').text = f"{SITE_BASE_URL}/race/{slug}/tires/"
@@ -355,7 +382,7 @@ def generate_sitemap(race_index: list, output_path: Path, data_dir: Path = None,
     # Race pages
     for race in race_index:
         slug = race.get('slug', '')
-        if not slug:
+        if not slug or slug in excluded_slugs:
             continue
         tier = race.get('tier', 4)
         priority = {1: '0.9', 2: '0.8', 3: '0.6', 4: '0.5'}.get(tier, '0.5')
@@ -470,12 +497,14 @@ def main():
     if data_dir:
         data_dir = data_dir.resolve()
 
+    excluded_slugs = load_excluded_slugs(data_dir or (project_root / 'race-data'))
+    active_races = [r for r in race_index if r.get('slug') and r.get('slug') not in excluded_slugs]
     series_slugs = load_series_slugs(project_root)
-    plan_slugs = load_plan_page_slugs(project_root)
-    prep_kit_slugs = load_prep_kit_slugs(project_root, race_index)
-    missing_kits = len(race_index) - len(prep_kit_slugs)
+    plan_slugs = [s for s in load_plan_page_slugs(project_root) if s not in excluded_slugs]
+    prep_kit_slugs = [s for s in load_prep_kit_slugs(project_root, active_races) if s not in excluded_slugs]
+    missing_kits = len(active_races) - len(prep_kit_slugs)
     if (missing_kits or not plan_slugs) and not args.allow_partial_pages:
-        print(f"ERROR: {len(prep_kit_slugs)} of {len(race_index)} prep kits and "
+        print(f"ERROR: {len(prep_kit_slugs)} of {len(active_races)} active prep kits and "
               f"{len(plan_slugs)} training-plan pages are generated in wordpress/output/. "
               "Run generate_prep_kit.py --all and generate_training_plan_pages.py --all "
               "first, or pass --allow-partial-pages for a local check.")
@@ -486,7 +515,7 @@ def main():
     vs_slugs = load_vs_slugs(project_root)
     state_slugs = load_state_slugs(project_root)
     special_slugs = load_special_pages(project_root)
-    tire_slugs = load_tire_slugs(project_root)
+    tire_slugs = [s for s in load_tire_slugs(project_root) if s not in excluded_slugs]
     tire_page_slugs = load_tire_page_slugs(project_root)
     tire_vs_slugs = load_tire_vs_slugs(project_root)
     course_slugs = load_course_slugs(project_root)
@@ -494,7 +523,7 @@ def main():
     courses_landing_count = 1
     total_urls = (10 + len(PUBLIC_PAGES) + courses_landing_count + len(prep_kit_slugs) + len(series_slugs) + len(vs_slugs) + len(state_slugs)
                   + len(special_slugs) + len(tire_slugs) + len(plan_slugs)
-                  + len(tire_page_slugs) + len(tire_vs_slugs) + course_url_count + len(race_index))
+                  + len(tire_page_slugs) + len(tire_vs_slugs) + course_url_count + len(active_races))
     print(f"Generated sitemap: {output_path} ({total_urls} URLs)")
     if series_slugs:
         print(f"  Including {len(series_slugs)} series hub pages")

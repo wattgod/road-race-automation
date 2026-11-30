@@ -45,8 +45,10 @@ def test_prep_kit_road_credibility_and_links(slug: str, guide_sections):
     # Authentic BRR road-bike-reviews links present
     assert "https://www.bicyclerollingresistance.com/road-bike-reviews" in html
 
-    # Bottom CTA preserves ?race={slug} prefill and attribution
-    assert f'/questionnaire/?race={slug}" class="rl-pk-btn rl-pk-btn--primary"' in html
+    # Bottom CTA points to Endure with tailored race handoff and prep-kit attribution
+    assert 'class="rl-pk-btn rl-pk-btn--primary"' in html
+    assert f"https://endurelabs.app/sign-up?race={slug}&amp;" in html
+    assert "utm_medium=prep-kit" in html
 
 
 def test_maratona_gets_road_tarmac_tires(guide_sections):

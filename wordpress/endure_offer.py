@@ -29,16 +29,8 @@ def get_endure_offer_html() -> str:
 ENDURE_RACE_CTA = "Train for this race in Endure"
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"
 
-# Beta: confirmed 2027 flagship road races carrying a pre-filled Endure race
-# handoff link (single confirmed date, distance, climbing, discipline=road).
-ENDURE_PLAN_RACES = frozenset({
-    "triple-bypass", "letape-du-tour", "maratona-dles-dolomites",
-    "la-marmotte", "paris-roubaix-challenge", "nove-colli",
-    "strade-bianche-gran-fondo", "amstel-gold-race-toerversie",
-    "cape-town-cycle-tour", "gran-fondo-asheville",
-    "tour-of-georgia-gran-fondo", "sportful-dolomiti-race",
-    "la-stelvio-santini", "etape-loch-ness", "uci-gran-fondo-world-championships",
-})
+_EXCLUDED_ELIGIBILITY = frozenset({"defunct", "cancelled"})
+_EXCLUDED_CLEARANCE = frozenset({"source_blocked"})
 
 _MONTHS = {
     "January": 1, "Jan": 1, "February": 2, "Feb": 2, "March": 3, "Mar": 3,
@@ -80,25 +72,73 @@ def _climbing_ft(vitals: dict) -> "str | None":
     return _number(float(match.group(1).replace(",", ""))) if match else None
 
 
-def endure_plan_url(race: dict, today: "date | None" = None, *, campaign: str = "endure_plan") -> "str | None":
+def _is_eligible_road_race(race: dict) -> bool:
+    """Return True if a race is an active, non-blocked, road-discipline event."""
+    slug = race.get("slug")
+    if not isinstance(slug, str) or not slug.strip():
+        return False
+    eligibility_status = str((race.get("eligibility") or {}).get("status") or "").strip().lower()
+    if eligibility_status in _EXCLUDED_ELIGIBILITY:
+        return False
+    clearance_status = str((race.get("training_plan_clearance") or {}).get("status") or "").strip().lower()
+    if clearance_status in _EXCLUDED_CLEARANCE:
+        return False
+    flags = race.get("catalog_flags") or {}
+    if flags.get("discipline_mismatch") or flags.get("duplicate_of"):
+        return False
+    discipline = str(race.get("discipline") or "").strip().lower()
+    if discipline and discipline != "road":
+        return False
+    return True
+
+
+def endure_signup_url(
+    *,
+    medium: str = "referral",
+    campaign: str = "endure_plan",
+    content: "str | None" = None,
+) -> str:
+    """Generic road Endure sign-up link with Roadie Labs UTM attribution."""
+    params = {
+        "discipline": "road",
+        "utm_source": "roadie-labs",
+        "utm_medium": medium,
+        "utm_campaign": campaign,
+    }
+    if content:
+        params["utm_content"] = content
+    return "https://endurelabs.app/sign-up?" + urlencode(params)
+
+
+def endure_plan_url(
+    race: dict,
+    today: "date | None" = None,
+    *,
+    medium: str = "race-page",
+    campaign: str = "endure_plan",
+) -> "str | None":
     """Endure sign-up link carrying confirmed road-race facts for Endure's race handoff."""
-    if race.get("slug") not in ENDURE_PLAN_RACES:
+    if not _is_eligible_road_race(race):
         return None
     vitals = race.get("vitals") or {}
     when = _race_date(vitals, today or date.today())
     distance = _number(vitals.get("distance_mi"))
     climbing = _climbing_ft(vitals)
     name = race.get("name")
-    if not (when and distance and climbing and isinstance(name, str) and name.strip()):
+    if not (when and distance and isinstance(name, str) and name.strip()):
         return None
-    return "https://endurelabs.app/sign-up?" + urlencode({
-        "race": race["slug"],
+    params = {
+        "race": race["slug"].strip(),
         "race_name": name.strip(),
         "race_date": when.isoformat(),
         "distance_mi": distance,
-        "elevation_ft": climbing,
+    }
+    if climbing:
+        params["elevation_ft"] = climbing
+    params.update({
         "discipline": "road",
         "utm_source": "roadie-labs",
-        "utm_medium": "race-page",
+        "utm_medium": medium,
         "utm_campaign": campaign,
     })
+    return "https://endurelabs.app/sign-up?" + urlencode(params)

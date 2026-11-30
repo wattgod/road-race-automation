@@ -1,4 +1,4 @@
-"""Race-specific Endure sign-up links on Roadie Labs beta race pages."""
+"""Dynamic race-specific Endure sign-up links on Roadie Labs race pages."""
 import json
 import sys
 from datetime import date
@@ -12,6 +12,11 @@ import endure_offer as offer  # noqa: E402
 from generate_neo_brutalist import generate_page, normalize_race_data  # noqa: E402
 
 TODAY = date(2026, 11, 29)
+
+FLAGSHIP_SAMPLE = (
+    "triple-bypass", "letape-du-tour", "maratona-dles-dolomites",
+    "la-marmotte", "paris-roubaix-challenge", "alpe-dhuzes",
+)
 
 
 def _race(slug):
@@ -35,40 +40,46 @@ def test_link_carries_exactly_the_params_endure_reads():
     }
 
 
-def test_every_listed_road_race_builds_a_valid_link_in_2_year_window():
-    assert 10 <= len(offer.ENDURE_PLAN_RACES) <= 20
-    for slug in offer.ENDURE_PLAN_RACES:
-        url = offer.endure_plan_url(_race(slug), TODAY)
-        assert url, slug
-        when = date.fromisoformat(parse_qs(urlparse(url).query)["race_date"][0])
-        assert TODAY < when <= date(2028, 11, 28), slug
+def test_dynamic_eligibility_covers_confirmed_future_road_races_beyond_original_15():
+    eligible = []
+    for path in sorted((ROOT / "race-data").glob("*.json")):
+        race = json.loads(path.read_text())["race"]
+        url = offer.endure_plan_url(race, TODAY)
+        if url:
+            eligible.append(race["slug"])
+            when = date.fromisoformat(parse_qs(urlparse(url).query)["race_date"][0])
+            assert TODAY < when <= date(2028, 11, 28), race["slug"]
+    assert len(eligible) > 50
+    assert "alpe-dhuzes" in eligible
 
 
-def test_no_link_for_unlisted_races_unsure_dates_or_missing_vitals():
-    assert offer.endure_plan_url(_race("alpe-dhuzes"), TODAY) is None
+def test_no_link_for_defunct_cancelled_mtb_unsure_dates_or_missing_distance():
+    assert offer.endure_plan_url(_race("aids-lifecycle"), TODAY) is None
+    assert offer.endure_plan_url(_race("ford-ridelondon"), TODAY) is None
+    assert offer.endure_plan_url(_race("rift-valley-odyssey"), TODAY) is None
+
     r = _race("triple-bypass")
     for text in ["2027: TBD", "2027: July 10 (PATTERN ESTIMATE)", "2027: July 10-12", "July 10", "2026: July 10"]:
         r2 = {**r, "vitals": {**r["vitals"], "date_specific": text}}
         assert offer.endure_plan_url(r2, TODAY) is None, text
     assert offer.endure_plan_url(r, date(2027, 7, 10)) is None
-    for key in ("distance_mi", "elevation_ft"):
-        r3 = {**r, "vitals": {**r["vitals"], key: None}}
-        assert offer.endure_plan_url(r3, TODAY) is None, key
+    r_no_dist = {**r, "vitals": {**r["vitals"], "distance_mi": None}}
+    assert offer.endure_plan_url(r_no_dist, TODAY) is None
 
 
-def test_listed_road_races_emit_endure_link_from_normalized_page_data():
-    for slug in offer.ENDURE_PLAN_RACES:
+def test_upcoming_road_races_emit_endure_link_from_normalized_page_data():
+    for slug in FLAGSHIP_SAMPLE:
         rd = normalize_race_data({"race": _race(slug)})
         assert offer.endure_plan_url(rd, TODAY), slug
 
 
-def test_beta_race_page_renders_endure_link_and_unlisted_omits_it():
-    html_beta = generate_page(normalize_race_data({"race": _race("triple-bypass")}))
-    assert 'data-cta="endure_plan"' in html_beta
-    assert "race=triple-bypass" in html_beta
-    assert "discipline=road" in html_beta
-    assert offer.ENDURE_PLAN_COPY in html_beta
+def test_eligible_race_page_promotes_endure_primary_and_defunct_omits_it():
+    html_eligible = generate_page(normalize_race_data({"race": _race("triple-bypass")}))
+    assert 'data-cta="endure_plan"' in html_eligible
+    assert "race=triple-bypass" in html_eligible
+    assert "discipline=road" in html_eligible
+    assert offer.ENDURE_RACE_CTA.upper() in html_eligible
+    assert "utm_medium=sticky-bar" in html_eligible
 
-    html_unlisted = generate_page(normalize_race_data({"race": _race("alpe-dhuzes")}))
-    assert 'data-cta="endure_plan"' not in html_unlisted
-    assert offer.ENDURE_PLAN_COPY not in html_unlisted
+    html_defunct = generate_page(normalize_race_data({"race": _race("aids-lifecycle")}))
+    assert 'data-cta="endure_plan"' not in html_defunct

@@ -147,10 +147,45 @@ def fueling_numbers(hours: float) -> dict:
     }
 
 
+def commerce_gate_status(rd: dict) -> tuple[bool, bool, str]:
+    """Mirror generate_neo_brutalist.py's commerce gate for training-plan pages.
+
+    Returns ``(commerce_blocked, skip_in_batch, reason)``.
+    Defunct, cancelled, and catalog-flagged (discipline_mismatch / duplicate_of)
+    races are skipped in batch builds and have all plan commerce suppressed if
+    rendered directly. Source-blocked active races suppress plan commerce while
+    keeping the free guide available.
+    """
+    flags = rd.get("catalog_flags") or {}
+    if flags.get("discipline_mismatch"):
+        return True, True, "discipline_mismatch"
+    if flags.get("duplicate_of"):
+        return True, True, "duplicate_of"
+    eligibility_status = str((rd.get("eligibility") or {}).get("status") or "").strip().lower()
+    if eligibility_status in ("defunct", "cancelled"):
+        return True, True, eligibility_status
+    clearance_status = str((rd.get("training_plan_clearance") or {}).get("status") or "").strip().lower()
+    if clearance_status == "source_blocked":
+        return True, False, "source_blocked"
+    return False, False, ""
+
+
+def _status_notice_text(name: str, reason: str) -> str:
+    if reason == "defunct":
+        return f"{name} is no longer running. Training plans are not sold for defunct events."
+    if reason == "cancelled":
+        return f"{name} is currently cancelled. Training plans are paused until a confirmed edition returns."
+    if reason == "discipline_mismatch":
+        return f"{name} is outside the Roadie Labs road catalog. Road training plans are not offered for this event."
+    if reason == "source_blocked":
+        return f"Training plans for {name} are paused while next-edition course and date details are verified."
+    return f"Training plans are currently unavailable for {name}."
+
+
 # ── Sections ─────────────────────────────────────────────────
 
 
-def build_hero(rd: dict, pack: dict) -> str:
+def build_hero(rd: dict, pack: dict, *, commerce_blocked: bool = False, block_reason: str = "") -> str:
     name = rd["name"]
     slug = rd["slug"]
     vitals = rd.get("vitals", {})
@@ -171,6 +206,16 @@ def build_hero(rd: dict, pack: dict) -> str:
     if tier and score:
         facts.append(f"Tier {tier} &middot; RL Score {score}")
     facts_line = " &middot; ".join(facts)
+
+    if commerce_blocked:
+        notice = _status_notice_text(name, block_reason)
+        return f'''<section class="rl-tpp-hero" id="tpp-hero">
+  <p class="rl-tpp-kicker">TRAINING GUIDE</p>
+  <h1>How to Train for {esc(name)}</h1>
+  <p class="rl-tpp-facts">{facts_line}</p>
+  <div class="rl-tpp-status-notice" role="status">{esc(notice)}</div>
+  <p class="rl-tpp-lede">This reference archive preserves the course demands and preparation profile for {esc(name)}.</p>
+</section>'''
 
     cd_start, _ = parse_event_dates(vitals.get("date_specific", ""))
     date_attr = f' data-race-date="{esc(cd_start)}"' if cd_start else ""
@@ -512,6 +557,7 @@ def build_css() -> str:
 .rl-tpp-facts { font-family: var(--rl-font-data); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--rl-color-graphite); margin: 0 0 16px; }
 .rl-tpp-lede { font-size: 16px; line-height: 1.65; max-width: 640px; margin: 0 0 18px; }
 .rl-tpp-hero-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.rl-tpp-status-notice { border: 3px solid var(--rl-color-ink); background: var(--rl-color-paper); padding: 14px 18px; margin: 14px 0 16px; font-family: var(--rl-font-data); font-size: 13px; font-weight: 700; color: var(--rl-color-ink); }
 .rl-tpp-countdown { font-family: var(--rl-font-data); font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--rl-color-graphite); }
 .rl-btn { display: inline-block; font-family: var(--rl-font-data); font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-decoration: none; padding: 13px 26px; background: var(--rl-color-offer); color: var(--rl-color-white); border: 3px solid var(--rl-color-ink); }
 .rl-btn:hover { background: var(--rl-color-offer-dark); }
@@ -602,22 +648,29 @@ def generate_page(rd: dict, pack: dict) -> str:
     slug = rd["slug"]
     name = rd["name"]
     canonical = f"{SITE_BASE_URL}/race/{slug}/training-plan/"
+    commerce_blocked, skip_in_batch, block_reason = commerce_gate_status(rd)
 
-    hero = build_hero(rd, pack)
-    preview = build_custom_plan_preview(rd, pack)
+    hero = build_hero(rd, pack, commerce_blocked=commerce_blocked, block_reason=block_reason)
+    preview = "" if commerce_blocked else build_custom_plan_preview(rd, pack)
     demands = build_demands(rd, pack)
     workouts = build_workouts(rd, pack)
     timeline = build_timeline(rd)
     fueling = build_fueling(rd)
-    static_plan = build_static_plan(rd)
+    static_plan = "" if commerce_blocked else build_static_plan(rd)
     faq_html, qa = build_faq(rd, pack)
-    cta = build_cta(rd)
+    cta = "" if commerce_blocked else build_cta(rd)
     jsonld = build_json_ld(rd, qa, canonical)
 
     title = f"{name} Training Plan: How to Train for {name} | Roadie Labs"
-    meta = (f"How to train for {name}: demand profile, key workouts, "
-            f"12-16 week timeline, and fueling math — from the race data "
-            f"behind our rating. Custom plans: {PLAN_PRICE_LINE} until race week.")
+    if commerce_blocked:
+        meta = (f"How to train for {name}: demand profile, key workouts, "
+                f"12-16 week timeline, and fueling math — from the race data "
+                f"behind our rating.")
+    else:
+        meta = (f"How to train for {name}: demand profile, key workouts, "
+                f"12-16 week timeline, and fueling math — from the race data "
+                f"behind our rating. Custom plans: {PLAN_PRICE_LINE} until race week.")
+    robots_tag = '\n  <meta name="robots" content="noindex, follow">' if skip_in_batch else ""
 
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -625,7 +678,7 @@ def generate_page(rd: dict, pack: dict) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
-  <meta name="description" content="{esc(meta)}">
+  <meta name="description" content="{esc(meta)}">{robots_tag}
   <link rel="canonical" href="{canonical}">
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(meta)}">
@@ -678,10 +731,17 @@ def main():
     files = ([RACE_DATA_DIR / f"{args.slug}.json"] if args.slug
              else sorted(RACE_DATA_DIR.glob("*.json")))
 
-    done = skipped = 0
+    done = skipped = gated = 0
     for f in files:
         rd = load_race(f)
         rd.setdefault("slug", f.stem)
+        _blocked, skip_in_batch, _reason = commerce_gate_status(rd)
+        if skip_in_batch:
+            stale = OUTPUT_DIR / f"{f.stem}.html"
+            if stale.exists():
+                stale.unlink()
+            gated += 1
+            continue
         pack = load_pack(f.stem)
         if not pack.get("demands"):
             skipped += 1
@@ -690,7 +750,7 @@ def main():
         (OUTPUT_DIR / f"{f.stem}.html").write_text(html, encoding="utf-8")
         done += 1
 
-    print(f"Generated {done} training-plan pages ({skipped} skipped — no race pack)")
+    print(f"Generated {done} training-plan pages ({skipped} skipped — no race pack; {gated} gated — defunct/cancelled/flagged)")
 
 
 if __name__ == "__main__":
