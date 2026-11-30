@@ -1,0 +1,31 @@
+name: Auto-Deploy Roadie Labs Site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'race-data/**'
+      - 'wordpress/**'
+      - 'web/**'
+      - 'config/**'
+      - 'data/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roadie-auto-deploy
+  cancel-in-progress: false
+
+jobs:
+  dispatch-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch deploy-roadie-site.yml on wattgod/gravel-race-automation
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          gh workflow run deploy-roadie-site.yml \
+            --repo wattgod/gravel-race-automation \
+            --ref main

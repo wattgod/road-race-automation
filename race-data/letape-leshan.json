@@ -57,21 +57,23 @@
       "road_surface": 2,
       "climate_risk": 3,
       "altitude": 2,
-      "logistics": 4,
+      "logistics": 2,
       "prestige": 3,
       "organization": 4,
       "scenic_experience": 4,
       "community_culture": 3,
       "field_depth": 3,
       "value": 3,
-      "expenses": 4,
+      "expenses": 2,
       "cultural_impact": 3,
-      "overall_score": 63,
-      "tier": 2,
-      "tier_label": "TIER 2",
+      "overall_score": 57,
+      "tier": 3,
+      "tier_label": "TIER 3",
       "discipline": "gran_fondo",
       "prestige_override": null,
-      "scoring_notes": "The latest detailed Leshan course is moderate at 100 km and 1,060 m, but a 3,000-place structure, official classifications, and the Emeishan setting make it a serious national event. Current 2026 date evidence exists, while the route, registration, rules, and guide remain stuck on 2025, preventing clearance and capping confidence."
+      "scoring_notes": "The latest detailed Leshan course is moderate at 100 km and 1,060 m, but a 3,000-place structure, official classifications, and the Emeishan setting make it a serious national event. Current 2026 date evidence exists, while the route, registration, rules, and guide remain stuck on 2025, preventing clearance and capping confidence.",
+      "display_tier": 3,
+      "display_tier_label": "TIER 3"
     },
     "biased_opinion_ratings": {
       "distance": {
@@ -99,7 +101,7 @@
         "explanation": "The route gains more than 1,000 m cumulatively but the official sources publish no high-pass summit claim.[2][3]"
       },
       "logistics": {
-        "score": 4,
+        "score": 2,
         "explanation": "International riders must reach a regional Sichuan venue and navigate a Chinese-language registration platform.[1][2]"
       },
       "prestige": {
@@ -127,7 +129,7 @@
         "explanation": "A large structured L'Étape package supports a neutral grade while the current fee is unavailable.[1][2]"
       },
       "expenses": {
-        "score": 4,
+        "score": 2,
         "explanation": "International travel to regional Sichuan and local logistics make this an expensive destination race.[1][4]"
       }
     },
@@ -175,7 +177,7 @@
       "bottom_line": "A credible Asian L'Étape event whose current source package needs to catch up with its calendar date."
     },
     "final_verdict": {
-      "score": "63/100",
+      "score": "57/100",
       "one_liner": "A 100-kilometer Sichuan race linking Emeishan and the Leshan region on a rolling 1,060-meter course.",
       "should_you_race": "Race a fully documented edition for the large field and Sichuan setting; the 2026 route and logistics may differ from 2025.",
       "alternatives": "L'Étape Mysuru for another 100-kilometer Asian race or L'Étape Sun Moon Lake for a current published mountain course."

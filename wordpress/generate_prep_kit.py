@@ -1645,8 +1645,8 @@ def build_budget_callout(raw: dict, rd: dict) -> str:
     # Expense rating
     expenses_score = rating.get("expenses") if isinstance(rating, dict) else None
     if expenses_score:
-        labels = {1: "Very affordable", 2: "Budget-friendly", 3: "Moderate",
-                  4: "Above average", 5: "Premium destination"}
+        labels = {5: "Budget-friendly", 4: "Moderate", 3: "Standard",
+                  2: "Expensive", 1: "Premium destination"}
         label = labels.get(expenses_score, "")
         if label:
             parts.append(f"<strong>Cost of Trip:</strong> {esc(label)} ({expenses_score}/5)")

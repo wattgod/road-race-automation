@@ -57,20 +57,20 @@ CHOOSE_IF = {
     "road_surface": "You want rougher roads and more broken surface",
     "climate_risk": "You can handle harsher, less predictable weather",
     "altitude": "You want higher passes and summit finishes",
-    "logistics": "You don't mind a more remote start and a harder trip in",
+    "logistics": "You want an easier, more accessible trip with simpler travel and lodging",
     "prestige": "Prestige and bucket-list status matter to you",
     "organization": "Road closures, timing and on-course support are priorities",
     "scenic_experience": "Scenery is what you're riding for",
     "community_culture": "You want bigger crowds and deeper cycling culture",
     "field_depth": "You want to ride against a deeper competitive field",
     "value": "You want more included for your entry fee",
-    "expenses": "You're happy to pay more for a premium destination trip",
+    "expenses": "You want a more budget-friendly total trip cost",
 }
 
-# Course dimensions that make a day harder (logistics is about the trip, not the ride).
+# Course dimensions that make a day harder (logistics is about travel accessibility, not ride difficulty).
 DIFFICULTY_DIMS = ["distance", "climbing", "descent_technicality", "road_surface", "climate_risk", "altitude"]
 # Lower is friendlier for a first big road event on each of these.
-ACCESS_DIMS = ["distance", "descent_technicality", "logistics"]
+ACCESS_DIMS = ["distance", "climbing", "descent_technicality"]
 
 
 def load_dimensions(path: Path = DIMENSIONS_CONFIG) -> tuple:
@@ -574,7 +574,7 @@ def build_faq(race_a: dict, race_b: dict) -> tuple:
         ))
 
     # Q3: Which is better for beginners?
-    # Lower distance, descent and logistics ratings make a friendlier first event.
+    # Lower distance, climbing and descent ratings make a friendlier first event.
     access_labels = _label_list(ACCESS_DIMS)
     load_a = sum(scores_a[d] for d in ACCESS_DIMS)
     load_b = sum(scores_b[d] for d in ACCESS_DIMS)

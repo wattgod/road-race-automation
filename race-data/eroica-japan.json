@@ -49,14 +49,16 @@
       "field_depth": 3,
       "value": 4,
       "expenses": 2,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 4,
-      "overall_score": 74,
-      "tier": 2,
-      "tier_label": "TIER 2",
+      "overall_score": 80,
+      "tier": 1,
+      "tier_label": "TIER 1",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 79. adventure dimension dropped, road_surface added. Score recalculated: 74."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 79. adventure dimension dropped, road_surface added. Score recalculated: 74.",
+      "display_tier": 1,
+      "display_tier_label": "TIER 1"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -109,7 +111,7 @@
       "bottom_line": "A genuine, well-pedigreed vintage-cycling pilgrimage rather than a competitive gran fondo — go for the equipment culture and the mixed-terrain course, not for a race result. Verify the current year's location directly with the organizer before booking travel; it moves."
     },
     "final_verdict": {
-      "score": "74/100",
+      "score": "80/100",
       "one_liner": "Iconic vintage road event blending Japanese onsen culture with Eroica's retro prestige.",
       "should_you_race": "Yes if vintage-bike culture and a genuine Eroica-family event appeal to you and you own or can source period-correct equipment. Skip if you want a timed, competitive result — this is a festival ride, not a race.",
       "alternatives": "If you want the original vintage-bike event: L'Eroica (Gaiole in Chianti, Italy). If you want modern-bike gravel in Japan without the vintage-equipment requirement, look for Japan's other gravel gran fondos."

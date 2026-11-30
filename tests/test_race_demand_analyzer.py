@@ -31,10 +31,9 @@ RACE_DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "race-data")
 
 
 def _load_race(slug: str) -> dict:
-    """Load a race JSON file, or skip if missing."""
+    """Load a real Roadie Labs race JSON file."""
     path = os.path.join(RACE_DATA_DIR, f"{slug}.json")
-    if not os.path.exists(path):
-        pytest.skip(f"Race file not found: {slug}.json")
+    assert os.path.exists(path), f"Race file not found: {slug}.json"
     with open(path) as f:
         return json.load(f)
 
@@ -517,88 +516,86 @@ class TestScoreRaceSpecificity:
 
 
 class TestAnalyzeRaceDemands:
-    def test_unbound_200(self):
-        data = _load_race("unbound-200")
+    def test_letape_du_tour(self):
+        data = _load_race("letape-du-tour")
         demands = analyze_race_demands(data)
-        assert demands["durability"] == 10
-        assert demands["vo2_power"] == 10
-        # climate=5 -> base 10, challenges have 'Heat adaptation critical' -> +1 but already capped
-        assert demands["heat_resilience"] >= 8
-        assert demands["heat_resilience"] == 10
-
-    def test_leadville_100(self):
-        data = _load_race("leadville-100")
-        demands = analyze_race_demands(data)
-        # elevation=5, 11900ft -> min(10, round(7.5+2.38)) = 10
-        assert demands["climbing"] >= 8
         assert demands["climbing"] == 10
-        # altitude=5 -> 10
-        assert demands["altitude"] >= 8
         assert demands["altitude"] == 10
+        assert demands["vo2_power"] == 9
+        assert demands["heat_resilience"] == 7
 
-    def test_mid_south(self):
-        data = _load_race("mid-south")
+    def test_maratona_dles_dolomites(self):
+        data = _load_race("maratona-dles-dolomites")
         demands = analyze_race_demands(data)
-        # 100mi in 75-150 -> 7, elevation=2 < 3 -> no boost -> 7
-        assert demands["threshold"] == 7
-
-    def test_atlas_mountain_race(self):
-        data = _load_race("atlas-mountain-race")
-        demands = analyze_race_demands(data)
-        # 750mi bikepacking -> 10+2 but capped at 10
-        assert demands["durability"] == 10
-        # elevation=5, 80000ft -> min(10, round(7.5+16)) = 10
+        # climbing=5, 13878ft -> capped at 10
         assert demands["climbing"] == 10
-
-    def test_bwr_california(self):
-        data = _load_race("bwr-california")
-        demands = analyze_race_demands(data)
-        # field_depth=5, prestige=5 -> 10
-        assert demands["vo2_power"] >= 8
-        assert demands["vo2_power"] == 10
-        # technicality=5 -> 10
-        assert demands["technical"] == 10
-
-    def test_unbound_full_vector(self):
-        """Verify every dimension for unbound-200."""
-        data = _load_race("unbound-200")
-        demands = analyze_race_demands(data)
-        assert demands["durability"] == 10
-        assert demands["climbing"] == 7
-        assert demands["vo2_power"] == 10
-        assert demands["threshold"] == 5  # >150mi -> 4, elev=3 >= 3 -> +1 = 5
-        assert demands["technical"] == 8  # technicality=4 -> 8
-        assert demands["heat_resilience"] == 10
-        assert demands["altitude"] == 2  # altitude=1 -> 2
+        # altitude=4 -> 8
+        assert demands["altitude"] == 8
         assert demands["race_specificity"] == 10
 
-    def test_leadville_full_vector(self):
-        """Verify every dimension for leadville-100."""
-        data = _load_race("leadville-100")
+    def test_triple_bypass(self):
+        data = _load_race("triple-bypass")
+        demands = analyze_race_demands(data)
+        # 118mi in 75-150 -> 7, climbing=5 >= 3 -> +1 = 8
+        assert demands["threshold"] == 8
+        assert demands["climbing"] == 10
+        assert demands["altitude"] == 10
+
+    def test_paris_brest_paris(self):
+        data = _load_race("paris-brest-paris")
+        demands = analyze_race_demands(data)
+        # 758mi ultra road -> durability capped at 10
+        assert demands["durability"] == 10
+        assert demands["climbing"] == 10
+        assert demands["vo2_power"] == 10
+
+    def test_paris_roubaix_challenge(self):
+        data = _load_race("paris-roubaix-challenge")
+        demands = analyze_race_demands(data)
+        # field_depth=3, prestige=5 -> 8
+        assert demands["vo2_power"] == 8
+        # descent_technicality=5 -> 10
+        assert demands["technical"] == 10
+
+    def test_letape_du_tour_full_vector(self):
+        """Verify every dimension for letape-du-tour."""
+        data = _load_race("letape-du-tour")
         demands = analyze_race_demands(data)
         assert demands["durability"] == 6
         assert demands["climbing"] == 10
-        assert demands["vo2_power"] == 10
-        assert demands["threshold"] == 8  # 100mi -> 7, elev=5 >= 3 -> +1 = 8
-        assert demands["technical"] == 8  # technicality=4 -> 8
-        # Climate risk is not heat risk without explicit heat evidence.
-        assert demands["heat_resilience"] == 0
-        assert demands["altitude"] == 10
+        assert demands["vo2_power"] == 9
+        assert demands["threshold"] == 8  # 105.6mi -> 7, climbing=5 >= 3 -> +1 = 8
+        assert demands["technical"] == 8  # descent_technicality=4 -> 8
+        assert demands["heat_resilience"] == 7
+        assert demands["altitude"] == 10  # altitude=5 -> 10
         assert demands["race_specificity"] == 10
 
-    def test_atlas_full_vector(self):
-        """Verify every dimension for atlas-mountain-race."""
-        data = _load_race("atlas-mountain-race")
+    def test_maratona_dles_dolomites_full_vector(self):
+        """Verify every dimension for maratona-dles-dolomites."""
+        data = _load_race("maratona-dles-dolomites")
+        demands = analyze_race_demands(data)
+        assert demands["durability"] == 4
+        assert demands["climbing"] == 10
+        assert demands["vo2_power"] == 9
+        assert demands["threshold"] == 8  # 85.7mi -> 7, climbing=5 >= 3 -> +1 = 8
+        assert demands["technical"] == 8  # descent_technicality=4 -> 8
+        # Alpine climate risk without heat evidence stays at 0.
+        assert demands["heat_resilience"] == 0
+        assert demands["altitude"] == 8  # altitude=4 -> 8
+        assert demands["race_specificity"] == 10
+
+    def test_paris_brest_paris_full_vector(self):
+        """Verify every dimension for paris-brest-paris."""
+        data = _load_race("paris-brest-paris")
         demands = analyze_race_demands(data)
         assert demands["durability"] == 10
         assert demands["climbing"] == 10
-        assert demands["vo2_power"] == 5  # field_depth=2, prestige=3
-        assert demands["threshold"] == 5  # >150mi -> 4, elev=5 >= 3 -> +1 = 5
-        assert demands["technical"] == 8  # technicality=4 -> 8
-        # climate=2 < 4 -> base 0, challenges have 'Extreme heat' -> +1 = 1
+        assert demands["vo2_power"] == 10  # field_depth=5, prestige=5
+        assert demands["threshold"] == 5  # >150mi -> 4, climbing=3 >= 3 -> +1 = 5
+        assert demands["technical"] == 2  # descent_technicality=1 -> 2
         assert demands["heat_resilience"] == 1
-        assert demands["altitude"] == 8  # altitude=4 -> 8
-        assert demands["race_specificity"] == 9  # tier=2: (5-2)*2+3=9
+        assert demands["altitude"] == 2  # altitude=1 -> 2
+        assert demands["race_specificity"] == 10
 
 
 # ── TestAnalyzeRaceDemandsEdgeCases ───────────────────────────────────
@@ -764,9 +761,8 @@ class TestDemandVector:
 class TestAnalyzeFromFile:
     def test_from_file_matches_direct(self):
         """analyze_race_demands_from_file produces same result as loading + calling."""
-        path = os.path.join(RACE_DATA_DIR, "unbound-200.json")
-        if not os.path.exists(path):
-            pytest.skip("unbound-200.json not found")
+        path = os.path.join(RACE_DATA_DIR, "maratona-dles-dolomites.json")
+        assert os.path.exists(path), "maratona-dles-dolomites.json not found"
         from_file = analyze_race_demands_from_file(path)
         with open(path) as f:
             data = json.load(f)
@@ -780,9 +776,8 @@ class TestAnalyzeFromFile:
 
     def test_from_file_returns_dict(self):
         """Return type is a dict."""
-        path = os.path.join(RACE_DATA_DIR, "mid-south.json")
-        if not os.path.exists(path):
-            pytest.skip("mid-south.json not found")
+        path = os.path.join(RACE_DATA_DIR, "paris-roubaix-challenge.json")
+        assert os.path.exists(path), "paris-roubaix-challenge.json not found"
         result = analyze_race_demands_from_file(path)
         assert isinstance(result, dict)
         assert len(result) == 8

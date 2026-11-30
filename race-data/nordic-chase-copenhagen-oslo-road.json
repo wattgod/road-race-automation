@@ -59,21 +59,23 @@
       "road_surface": 2,
       "climate_risk": 3,
       "altitude": 1,
-      "logistics": 2,
+      "logistics": 4,
       "prestige": 2,
       "organization": 2,
       "scenic_experience": 4,
       "community_culture": 3,
       "field_depth": 2,
       "value": 3,
-      "expenses": 5,
+      "expenses": 1,
       "cultural_impact": 0,
-      "overall_score": 60,
-      "tier": 2,
-      "tier_label": "TIER 2",
+      "overall_score": 57,
+      "tier": 3,
+      "tier_label": "TIER 3",
       "discipline": "gran_fondo",
       "prestige_override": null,
-      "scoring_notes": "Editorial grade based on the organizer's named route, self-supported rules, 2027 calendar, and completed 2026 726 km / 5,200 m course. Formula: 42/70 = 60. Surface, climate, value, and expense bands are conservative editorial judgments because the final 2027 manual, fee, and GPX are unpublished; re-grade when those first-party documents land. Sources: https://nordicchase.com/ and https://nordicchase.com/cph-osl-road."
+      "scoring_notes": "Editorial grade based on the organizer's named route, self-supported rules, 2027 calendar, and completed 2026 726 km / 5,200 m course. Formula: 42/70 = 60. Surface, climate, value, and expense bands are conservative editorial judgments because the final 2027 manual, fee, and GPX are unpublished; re-grade when those first-party documents land. Sources: https://nordicchase.com/ and https://nordicchase.com/cph-osl-road.",
+      "display_tier": 3,
+      "display_tier_label": "TIER 3"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -87,20 +89,62 @@
       "_needs_enrichment": true
     },
     "biased_opinion_ratings": {
-      "distance": {"score": 5, "explanation": "The completed organizer course is 726 km, well beyond the 200 km ultra threshold.[2]"},
-      "climbing": {"score": 5, "explanation": "The completed 2026 route carried 5,200 m, above the rubric's 4,000 m mountain threshold; the 2027 GPX can supersede it.[2]"},
-      "descent_technicality": {"score": 3, "explanation": "Five thousand metres of climbing imply meaningful descending, but no official 2027 technical-sector inventory supports a higher band.[2]"},
-      "road_surface": {"score": 2, "explanation": "The organizer identifies a road edition but provides no 2027 pavement-condition inventory, so the grade stays conservative.[2]"},
-      "climate_risk": {"score": 3, "explanation": "June brings long daylight, while a multi-night three-country route still carries wind, rain, and overnight-cold risk.[1]"},
-      "altitude": {"score": 1, "explanation": "The event publishes substantial accumulated climbing but no high-pass altitude claim.[2]"},
-      "logistics": {"score": 2, "explanation": "Copenhagen and Oslo are major hubs, offset by ferry, point-to-point bike transport, and three-country planning.[1]"},
-      "prestige": {"score": 2, "explanation": "The route is international and distinctive but the race is still too young for a major-prestige grade.[1]"},
-      "organization": {"score": 2, "explanation": "GPS tracking and formal rules add structure, while the race deliberately remains open-road and self-supported.[1][3]"},
-      "scenic_experience": {"score": 4, "explanation": "A Copenhagen-to-Oslo crossing through Denmark, Sweden, and Norway supports a strong destination grade without claiming alpine spectacle.[1][2]"},
-      "community_culture": {"score": 3, "explanation": "The organizer uses a capped field, shared briefing, tracking, and finish gathering rather than mass crowds.[1][3]"},
-      "field_depth": {"score": 2, "explanation": "The completed event has real results but too little history for a national-depth claim.[2]"},
-      "value": {"score": 3, "explanation": "Tracking and event structure are useful, while the unpublished 2027 fee prevents a stronger value claim.[1]"},
-      "expenses": {"score": 5, "explanation": "Nordic prices, three-country resupply, two-city travel, and self-funded sleep make a premium total trip plausible even before the 2027 fee.[1][3]"}
+      "distance": {
+        "score": 5,
+        "explanation": "The completed organizer course is 726 km, well beyond the 200 km ultra threshold.[2]"
+      },
+      "climbing": {
+        "score": 5,
+        "explanation": "The completed 2026 route carried 5,200 m, above the rubric's 4,000 m mountain threshold; the 2027 GPX can supersede it.[2]"
+      },
+      "descent_technicality": {
+        "score": 3,
+        "explanation": "Five thousand metres of climbing imply meaningful descending, but no official 2027 technical-sector inventory supports a higher band.[2]"
+      },
+      "road_surface": {
+        "score": 2,
+        "explanation": "The organizer identifies a road edition but provides no 2027 pavement-condition inventory, so the grade stays conservative.[2]"
+      },
+      "climate_risk": {
+        "score": 3,
+        "explanation": "June brings long daylight, while a multi-night three-country route still carries wind, rain, and overnight-cold risk.[1]"
+      },
+      "altitude": {
+        "score": 1,
+        "explanation": "The event publishes substantial accumulated climbing but no high-pass altitude claim.[2]"
+      },
+      "logistics": {
+        "score": 4,
+        "explanation": "Copenhagen and Oslo are major hubs, offset by ferry, point-to-point bike transport, and three-country planning.[1]"
+      },
+      "prestige": {
+        "score": 2,
+        "explanation": "The route is international and distinctive but the race is still too young for a major-prestige grade.[1]"
+      },
+      "organization": {
+        "score": 2,
+        "explanation": "GPS tracking and formal rules add structure, while the race deliberately remains open-road and self-supported.[1][3]"
+      },
+      "scenic_experience": {
+        "score": 4,
+        "explanation": "A Copenhagen-to-Oslo crossing through Denmark, Sweden, and Norway supports a strong destination grade without claiming alpine spectacle.[1][2]"
+      },
+      "community_culture": {
+        "score": 3,
+        "explanation": "The organizer uses a capped field, shared briefing, tracking, and finish gathering rather than mass crowds.[1][3]"
+      },
+      "field_depth": {
+        "score": 2,
+        "explanation": "The completed event has real results but too little history for a national-depth claim.[2]"
+      },
+      "value": {
+        "score": 3,
+        "explanation": "Tracking and event structure are useful, while the unpublished 2027 fee prevents a stronger value claim.[1]"
+      },
+      "expenses": {
+        "score": 1,
+        "explanation": "Nordic prices, three-country resupply, two-city travel, and self-funded sleep make a premium total trip plausible even before the 2027 fee.[1][3]"
+      }
     },
     "course_description": {
       "character": "A continuous, open-road ultra from Copenhagen through Denmark and Sweden to Oslo. The completed 2026 edition covered 726 kilometres with 5,200 metres of climbing; that is retained only as the latest planning reference. Riders carry their own gear, use public services, follow the official GPX, and manage sleep and mechanicals without a private support crew.",
@@ -146,16 +190,30 @@
       "bottom_line": "The better Nordic Chase road race for an experienced ultra rider, but not ready for a dated TrainingPeaks product until the organizer publishes the 2027 grand depart and final GPX."
     },
     "final_verdict": {
-      "score": "60 / 100",
+      "score": "57/100",
       "one_liner": "Four hundred fifty-one road miles and 17,000 feet from Copenhagen to Oslo, all without a support crew.",
       "should_you_race": "Yes if multi-night road ultras are already familiar and you want a route where climbing still matters. Wait for the 2027 manual before committing a training calendar or travel booking.",
       "alternatives": "Nordic Chase Berlin to Copenhagen Road is shorter, flatter, and the cleaner first step into the series.",
-      "alternative_slugs": ["nordic-chase-berlin-copenhagen-road"]
+      "alternative_slugs": [
+        "nordic-chase-berlin-copenhagen-road"
+      ]
     },
     "citations": [
-      {"url": "https://nordicchase.com/", "category": "official", "label": "Nordic Chase official 2027 calendar and registration announcement"},
-      {"url": "https://nordicchase.com/cph-osl-road", "category": "official", "label": "Copenhagen to Oslo Road official completed-edition course and results"},
-      {"url": "https://nordicchase.com/terms-and-conditions", "category": "official", "label": "Nordic Chase official self-supported rules"}
+      {
+        "url": "https://nordicchase.com/",
+        "category": "official",
+        "label": "Nordic Chase official 2027 calendar and registration announcement"
+      },
+      {
+        "url": "https://nordicchase.com/cph-osl-road",
+        "category": "official",
+        "label": "Copenhagen to Oslo Road official completed-edition course and results"
+      },
+      {
+        "url": "https://nordicchase.com/terms-and-conditions",
+        "category": "official",
+        "label": "Nordic Chase official self-supported rules"
+      }
     ],
     "source_review": {
       "reviewed_at": "2026-08-15",

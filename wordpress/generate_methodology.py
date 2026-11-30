@@ -143,7 +143,7 @@ def build_dimensions() -> str:
       <p style="margin-bottom:16px">Each race is evaluated across {n_total} base dimensions split into two categories, plus a Cultural Impact bonus. Every dimension is scored 1&ndash;5 by our editors with a written explanation.</p>
 
       <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:2px;margin:24px 0 12px;color:var(--rl-color-primary-navy)">Course Profile ({n_course} dimensions)</h3>
-      <p style="margin-bottom:12px;font-size:12px;color:var(--rl-color-secondary-blue)">Physical and logistical demands of the race.</p>
+      <p style="margin-bottom:12px;font-size:12px;color:var(--rl-color-secondary-blue)">Physical course demands (higher = longer, steeper, rougher surface, or higher altitude; Road Surface 1 = smooth tarmac, 5 = major cobbles or strade bianche) plus Logistics accessibility (5 = easy city-center hub, 1 = remote mountain village).</p>
       <div style="overflow-x:auto">
       <table class="rl-method-table rl-method-table--compact">
         <thead>
@@ -155,7 +155,7 @@ def build_dimensions() -> str:
       </div>
 
       <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:2px;margin:32px 0 12px;color:var(--rl-color-primary-navy)">Editorial ({n_editorial} dimensions)</h3>
-      <p style="margin-bottom:12px;font-size:12px;color:var(--rl-color-secondary-blue)">Race quality and value proposition.</p>
+      <p style="margin-bottom:12px;font-size:12px;color:var(--rl-color-secondary-blue)">Race quality, atmosphere, and affordability (higher = stronger prestige, organization, scenery, culture, field depth, value, and lower total cost: 5 = budget-friendly &lt;$300, 1 = premium destination $2,000+).</p>
       <div style="overflow-x:auto">
       <table class="rl-method-table rl-method-table--compact">
         <thead>

@@ -49,14 +49,16 @@
       "field_depth": 2,
       "value": 4,
       "expenses": 3,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 2,
-      "overall_score": 64,
+      "overall_score": 70,
       "tier": 2,
       "tier_label": "TIER 2",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 69. adventure dimension dropped, road_surface added. Score recalculated: 64."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 69. adventure dimension dropped, road_surface added. Score recalculated: 64.",
+      "display_tier": 2,
+      "display_tier_label": "TIER 2"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -102,7 +104,7 @@
       "bottom_line": "Retired. A former official Eroica-series event that has not run since 2024, with no return announced. A current Western Cape alternative is 'il Classico' in Riebeek Kasteel — a new, separately organized event, not an Eroica-licensed continuation."
     },
     "final_verdict": {
-      "score": "64/100",
+      "score": "70/100",
       "one_liner": "Former licensed Eroica edition through Karoo gravel and Ouberg Pass — ended after 2024.",
       "should_you_race": "No — this event does not exist anymore. If you want a similar vintage-bike ride in the Western Cape, look at 'il Classico' in Riebeek Kasteel, a newer, unaffiliated event.",
       "alternatives": "il Classico (Riebeek Kasteel, Western Cape — new event, not an Eroica-licensed successor) or another currently active Eroica Classic edition such as Eroica Dolomiti, Eroica Japan, or the original L'Eroica in Tuscany."

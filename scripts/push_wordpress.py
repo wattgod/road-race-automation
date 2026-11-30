@@ -2015,12 +2015,14 @@ RewriteRule ^race/oetztaler-radmarathon\\.md$ /race/otztaler-radmarathon.md [R=3
 # deletes unplanned vs dirs from the server, since nginx serves files first.
 # Issue #195 moved three prestige-4 races to T1, which reshuffled the
 # capped pair set: the pairs that fell out are 410 Gone, and so are the old
-# 301s whose target fell out.
-RewriteRule ^race/gran-fondo-stelvio-vs-haute-route-dolomites/?$ /race/haute-route-dolomites-vs-la-stelvio-santini/ [R=301,L]
+# 301s whose target fell out. Phase 3B (Strade Bianche road_surface 1->5 and
+# Cape Town/Eroica Japan promotions) restored haute-route-dolomites-vs-strade-bianche-gran-fondo
+# and dropped haute-route-dolomites-vs-la-stelvio-santini from the 150-pair cap.
 RewriteRule ^race/gran-fondo-stelvio-vs-leroica/?$ /race/la-stelvio-santini-vs-leroica/ [R=301,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-mallorca-312/?$ /race/la-stelvio-santini-vs-mallorca-312/ [R=301,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-maratona-dles-dolomites/?$ /race/la-stelvio-santini-vs-maratona-dles-dolomites/ [R=301,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-quebrantahuesos/?$ /race/la-stelvio-santini-vs-quebrantahuesos/ [R=301,L]
+RewriteRule ^race/granfondo-strade-bianche-vs-haute-route-dolomites/?$ /race/haute-route-dolomites-vs-strade-bianche-gran-fondo/ [R=301,L]
 RewriteRule ^race/granfondo-strade-bianche-vs-leroica/?$ /race/leroica-vs-strade-bianche-gran-fondo/ [R=301,L]
 RewriteRule ^race/granfondo-strade-bianche-vs-mallorca-312/?$ /race/mallorca-312-vs-strade-bianche-gran-fondo/ [R=301,L]
 RewriteRule ^race/granfondo-strade-bianche-vs-maratona-dles-dolomites/?$ /race/maratona-dles-dolomites-vs-strade-bianche-gran-fondo/ [R=301,L]
@@ -2049,6 +2051,7 @@ RewriteRule ^race/gran-fondo-la-fausto-coppi-vs-granfondo-nove-colli/?$ - [G,L]
 RewriteRule ^race/gran-fondo-maryland-vs-white-rose-classic/?$ - [G,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-granfondo-nove-colli/?$ - [G,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-granfondo-strade-bianche/?$ - [G,L]
+RewriteRule ^race/gran-fondo-stelvio-vs-haute-route-dolomites/?$ - [G,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-la-marmotte/?$ - [G,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-la-stelvio-santini/?$ - [G,L]
 RewriteRule ^race/gran-fondo-stelvio-vs-le-loop/?$ - [G,L]
@@ -2063,8 +2066,7 @@ RewriteRule ^race/granfondo-nove-colli-vs-maratona-dles-dolomites/?$ - [G,L]
 RewriteRule ^race/granfondo-nove-colli-vs-quebrantahuesos/?$ - [G,L]
 RewriteRule ^race/granfondo-nove-colli-vs-strade-bianche-gran-fondo/?$ - [G,L]
 RewriteRule ^race/granfondo-nove-colli-vs-the-millars-gran-fondo/?$ - [G,L]
-RewriteRule ^race/granfondo-strade-bianche-vs-haute-route-dolomites/?$ - [G,L]
-RewriteRule ^race/haute-route-dolomites-vs-strade-bianche-gran-fondo/?$ - [G,L]
+RewriteRule ^race/haute-route-dolomites-vs-la-stelvio-santini/?$ - [G,L]
 RewriteRule ^race/haute-route-pyrenees-vs-midnight-sun-randonnee/?$ - [G,L]
 RewriteRule ^race/haute-route-ventoux-vs-lardechoise/?$ - [G,L]
 RewriteRule ^race/haute-route-ventoux-vs-oetztaler-radmarathon/?$ - [G,L]

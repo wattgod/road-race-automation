@@ -58,15 +58,16 @@
       "field_depth": 4,
       "value": 4,
       "expenses": 3,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 4,
-      "overall_score": 77,
+      "overall_score": 83,
       "tier": 1,
       "tier_label": "TIER 1",
       "discipline": "gran_fondo",
       "prestige_override": null,
       "scoring_notes": "Migrated from gravel-race-automation. Original score: 81. adventure dimension dropped, road_surface added. Score recalculated: 77.",
-      "tier_override_reason": "Prestige 5 override: amateur sportive on iconic Strade Bianche white roads"
+      "display_tier": 1,
+      "display_tier_label": "TIER 1"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -122,7 +123,7 @@
       "bottom_line": "If you love cycling and have never ridden the strade bianche, fix that. It's the bucket-list ride."
     },
     "final_verdict": {
-      "score": "77/100",
+      "score": "83/100",
       "one_liner": "The cycling bucket list—Tuscan white roads and Piazza del Campo finish like the WorldTour pros.",
       "should_you_race": "Yes if you love cycling culture and want the iconic experience. Yes if you can handle March weather variability. Skip if you want pure gravel racing—this is Italian road cycling with gravel sectors.",
       "alternatives": "Paris-Roubaix Challenge (similar spring classic feel); L'Eroica (vintage Tuscan gravel); The Traka (harder gravel, Spain)"

@@ -119,11 +119,19 @@ def recalculate_race(data: dict, slug: str) -> dict:
     rating["discipline"] = discipline
     rating["display_tier"] = new_tier
     rating["display_tier_label"] = f"TIER {new_tier}"
+    if "editorial_tier" in rating:
+        rating["editorial_tier"] = new_tier
+        if "editorial_tier_label" in rating:
+            rating["editorial_tier_label"] = f"TIER {new_tier}"
 
     if override_reason:
         rating["tier_override_reason"] = override_reason
     elif "tier_override_reason" in rating:
         del rating["tier_override_reason"]
+
+    fv = race.get("final_verdict")
+    if isinstance(fv, dict) and "score" in fv and overall != old_score:
+        fv["score"] = f"{overall}/100"
 
     return change
 
@@ -168,7 +176,7 @@ def main():
             else:
                 promotions.append(change)
 
-        if not args.dry_run:
+        if not args.dry_run and (change["score_changed"] or change["tier_changed"]):
             path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
     # Summary

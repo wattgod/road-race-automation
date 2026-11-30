@@ -62,30 +62,74 @@
       "community_culture": 3,
       "field_depth": 3,
       "value": 3,
-      "expenses": 4,
+      "expenses": 2,
       "cultural_impact": 2,
-      "overall_score": 60,
-      "tier": 2,
-      "tier_label": "TIER 2",
+      "overall_score": 57,
+      "tier": 3,
+      "tier_label": "TIER 3",
       "discipline": "gran_fondo",
       "prestige_override": null,
-      "scoring_notes": "The long route clears the standard-distance band and combines moderate total climbing with repeated categorized efforts and a hard finish. Closed-road L'Étape structure, official timing, support, and the Lake Ypacaraí setting lift it to the Tier 2 threshold; it remains an inaugural event with no published field size or long history."
+      "scoring_notes": "The long route clears the standard-distance band and combines moderate total climbing with repeated categorized efforts and a hard finish. Closed-road L'Étape structure, official timing, support, and the Lake Ypacaraí setting lift it to the Tier 2 threshold; it remains an inaugural event with no published field size or long history.",
+      "display_tier": 3,
+      "display_tier_label": "TIER 3"
     },
     "biased_opinion_ratings": {
-      "distance": {"score": 3, "explanation": "The official long route is 123 km, inside the 120-160 km standard band.[1][2]"},
-      "climbing": {"score": 2, "explanation": "The organizer publishes more than 1,200 m of climbing, inside the 500-1,500 m band.[1][2]"},
-      "descent_technicality": {"score": 2, "explanation": "The route has multiple climbs and rhythm changes, but the organizer does not claim alpine hairpins or expert descents.[2]"},
-      "road_surface": {"score": 2, "explanation": "The official route specifies asphalt but provides no pavement-condition audit, so the score stays conservative.[2]"},
-      "climate_risk": {"score": 3, "explanation": "The event is labeled sunny, making heat, exposure, and hydration meaningful without evidence for an extreme grade.[1]"},
-      "altitude": {"score": 1, "explanation": "The organizer publishes accumulated gain but no high-pass or summit-altitude claim.[1][2]"},
-      "logistics": {"score": 3, "explanation": "The loop starts and finishes in a regional resort town, avoiding a point-to-point transfer while still requiring destination planning.[2][3]"},
-      "prestige": {"score": 3, "explanation": "A.S.O. and Tour de France branding create national and international recognition, but this is a new Paraguayan stop.[1][3]"},
-      "organization": {"score": 4, "explanation": "Official timing, marked segments, feed zones, closed-road event positioning, and A.S.O. backing support a very-good grade.[1][2]"},
-      "scenic_experience": {"score": 4, "explanation": "The route circles Lake Ypacaraí and crosses several Cordillera towns in a setting the organizer explicitly presents as natural and scenic.[1][2]"},
-      "community_culture": {"score": 3, "explanation": "The event is built around a festive host-town format and Tour jersey competitions, though no completed-edition crowd evidence exists yet.[1][3]"},
-      "field_depth": {"score": 3, "explanation": "Official timing, sprint and KOM challenges, and competitive positioning create structured racing without proof of elite depth.[2]"},
-      "value": {"score": 3, "explanation": "Timing, support, and multiple race formats create a fair package, while the current fee is not summarized on the public page.[1][2]"},
-      "expenses": {"score": 4, "explanation": "International travel to Paraguay and a destination stay make this an expensive trip for Roadie Labs' global audience.[1][3]"}
+      "distance": {
+        "score": 3,
+        "explanation": "The official long route is 123 km, inside the 120-160 km standard band.[1][2]"
+      },
+      "climbing": {
+        "score": 2,
+        "explanation": "The organizer publishes more than 1,200 m of climbing, inside the 500-1,500 m band.[1][2]"
+      },
+      "descent_technicality": {
+        "score": 2,
+        "explanation": "The route has multiple climbs and rhythm changes, but the organizer does not claim alpine hairpins or expert descents.[2]"
+      },
+      "road_surface": {
+        "score": 2,
+        "explanation": "The official route specifies asphalt but provides no pavement-condition audit, so the score stays conservative.[2]"
+      },
+      "climate_risk": {
+        "score": 3,
+        "explanation": "The event is labeled sunny, making heat, exposure, and hydration meaningful without evidence for an extreme grade.[1]"
+      },
+      "altitude": {
+        "score": 1,
+        "explanation": "The organizer publishes accumulated gain but no high-pass or summit-altitude claim.[1][2]"
+      },
+      "logistics": {
+        "score": 3,
+        "explanation": "The loop starts and finishes in a regional resort town, avoiding a point-to-point transfer while still requiring destination planning.[2][3]"
+      },
+      "prestige": {
+        "score": 3,
+        "explanation": "A.S.O. and Tour de France branding create national and international recognition, but this is a new Paraguayan stop.[1][3]"
+      },
+      "organization": {
+        "score": 4,
+        "explanation": "Official timing, marked segments, feed zones, closed-road event positioning, and A.S.O. backing support a very-good grade.[1][2]"
+      },
+      "scenic_experience": {
+        "score": 4,
+        "explanation": "The route circles Lake Ypacaraí and crosses several Cordillera towns in a setting the organizer explicitly presents as natural and scenic.[1][2]"
+      },
+      "community_culture": {
+        "score": 3,
+        "explanation": "The event is built around a festive host-town format and Tour jersey competitions, though no completed-edition crowd evidence exists yet.[1][3]"
+      },
+      "field_depth": {
+        "score": 3,
+        "explanation": "Official timing, sprint and KOM challenges, and competitive positioning create structured racing without proof of elite depth.[2]"
+      },
+      "value": {
+        "score": 3,
+        "explanation": "Timing, support, and multiple race formats create a fair package, while the current fee is not summarized on the public page.[1][2]"
+      },
+      "expenses": {
+        "score": 2,
+        "explanation": "International travel to Paraguay and a destination stay make this an expensive trip for Roadie Labs' global audience.[1][3]"
+      }
     },
     "climb_profile": {
       "total_climbs": null,
@@ -145,15 +189,27 @@
       "bottom_line": "A credible rolling-road target whose final third matters more than the moderate climbing total suggests."
     },
     "final_verdict": {
-      "score": "60/100",
+      "score": "57/100",
       "one_liner": "A 123-kilometer Paraguayan circuit with more than 1,200 meters of climbing and a hard final sequence.",
       "should_you_race": "Race it for timed rolling terrain, Tour-style classifications, and a destination loop around Lake Ypacaraí; wait for a later edition if you need a mature event history.",
       "alternatives": "L'Étape Encarnación for Paraguay's waterfront edition or another established South American L'Étape race."
     },
     "citations": [
-      {"url": "https://sanbernardino.letapeseries.com/", "category": "official", "label": "Official event, date, route summary, and registration page"},
-      {"url": "https://sanbernardino.letapeseries.com/route/61", "category": "official", "label": "Official long-course detail"},
-      {"url": "https://www.letapeseries.com/the-series-en", "category": "official", "label": "Official L'Étape Series calendar"}
+      {
+        "url": "https://sanbernardino.letapeseries.com/",
+        "category": "official",
+        "label": "Official event, date, route summary, and registration page"
+      },
+      {
+        "url": "https://sanbernardino.letapeseries.com/route/61",
+        "category": "official",
+        "label": "Official long-course detail"
+      },
+      {
+        "url": "https://www.letapeseries.com/the-series-en",
+        "category": "official",
+        "label": "Official L'Étape Series calendar"
+      }
     ],
     "eligibility": {
       "status": "active",
