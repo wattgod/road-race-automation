@@ -51,6 +51,7 @@ from plan_offer import (
     plan_quote_js,
 )
 from shared_footer import get_mega_footer_css, get_mega_footer_html
+from endure_offer import ENDURE_PLAN_COPY, endure_plan_url
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 
 # ── Constants ──────────────────────────────────────────────────
@@ -3779,6 +3780,12 @@ def build_custom_plan_offer(rd: dict) -> str:
         "road demands, and the hours you have."
     )
     href = f"{TRAINING_PLANS_URL}?race={rd['slug']}"
+    endure_href = endure_plan_url(rd)
+    endure_link = (
+        f'\n    <a class="rl-endure-link" href="{esc(endure_href)}" '
+        f'data-cta="endure_plan" data-endure-plan>{esc(ENDURE_PLAN_COPY)}</a>'
+        if endure_href else ''
+    )
     # Rate only: no total, payment count or per-race sum (Matti, 2026-11-17).
     return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
   <div class="rl-approved-inner">
@@ -3789,7 +3796,7 @@ def build_custom_plan_offer(rd: dict) -> str:
   <div class="rl-approved-inner rl-offer-action">
     <a class="rl-plan-cta" href="{esc(href)}" data-cta="approved_custom_plan">START MY CUSTOM PLAN &rarr;</a>
     <span class="rl-offer-price">{PLAN_PRICE_LINE_UPPER}</span>
-    <span class="rl-offer-terms">One 4-week block at a time. Ends after race week.</span>
+    <span class="rl-offer-terms">One 4-week block at a time. Ends after race week.</span>{endure_link}
   </div>
 </section>'''
 
@@ -6793,6 +6800,22 @@ APPROVED_TOP_CSS = '''<style>
   font-size: var(--rl-font-size-xs);
   line-height: var(--rl-line-height-relaxed);
   margin-top: var(--rl-spacing-xs);
+}
+.rl-endure-link {
+  color: var(--rl-color-dark-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rl-font-data);
+  font-size: var(--rl-font-size-xs);
+  font-weight: var(--rl-font-weight-bold);
+  margin-top: var(--rl-spacing-sm);
+  min-height: 44px;
+  text-decoration: underline;
+}
+.rl-endure-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 .rl-coaching-note {
   align-items: center;
