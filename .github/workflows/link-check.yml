@@ -12,6 +12,9 @@ on:
     - cron: "0 12 * * 1"   # Mondays 12:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check-links:
     runs-on: ubuntu-latest

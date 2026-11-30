@@ -19,6 +19,7 @@ from pathlib import Path
 # Import shared constants from the race page generator
 from generate_neo_brutalist import (
     SITE_BASE_URL,
+    _safe_json_for_script,
     get_page_css,
     build_inline_js,
     write_shared_assets,
@@ -205,7 +206,7 @@ def build_formula() -> str:
         <li>A race scoring 3/5 across all 14 dimensions with no CI bonus gets a <strong>60</strong></li>
         <li>A race scoring 4/5 across all 14 dimensions with no CI bonus gets an <strong>80</strong></li>
         <li>A race scoring 4/5 across all 14 dimensions with CI=5 gets an <strong>87</strong></li>
-        <li>The highest-scored race (Unbound 200) scores <strong>93</strong></li>
+        <li>The highest-scored races (L&#39;Etape du Tour and Maratona dles Dolomites) score <strong>90</strong></li>
       </ul>
     </div>
   </div>'''
@@ -403,8 +404,8 @@ def build_jsonld() -> str:
             },
         ],
     }
-    wp_tag = f'<script type="application/ld+json">{json.dumps(webpage, separators=(",",":"))} </script>'
-    faq_tag = f'<script type="application/ld+json">{json.dumps(faq, separators=(",",":"))} </script>'
+    wp_tag = f'<script type="application/ld+json">{_safe_json_for_script(webpage, separators=(",",":"))} </script>'
+    faq_tag = f'<script type="application/ld+json">{_safe_json_for_script(faq, separators=(",",":"))} </script>'
     return f'{wp_tag}\n  {faq_tag}'
 
 

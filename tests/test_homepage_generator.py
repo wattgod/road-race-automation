@@ -281,14 +281,8 @@ class TestSectionBuilders:
 
     def test_guide_preview_section(self, chapters):
         html = build_guide_preview(chapters)
-        if not html:
-            pytest.skip("Guide preview empty — guide content not yet created")
-        assert "GUIDE" in html
-        assert html.count("rl-hp-guide-ch") == 8
-        assert "FREE" in html
-        assert "EMAIL TO UNLOCK" in html
-        assert "READ FREE CHAPTERS" in html
-        assert "The deal:" in html
+        assert html == ""
+        assert "/guide/" not in html
 
     def test_guide_preview_empty(self):
         html = build_guide_preview([])

@@ -29,6 +29,9 @@ on:
         default: '5'
         type: string
 
+permissions:
+  contents: write
+
 jobs:
   prepare:
     runs-on: ubuntu-latest

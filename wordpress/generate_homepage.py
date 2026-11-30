@@ -411,44 +411,8 @@ def build_coming_up(upcoming: list) -> str:
 
 
 def build_guide_preview(chapters: list) -> str:
-    """Build the guide preview section with chapter list and email gate pitch."""
-    # GATED OFF (Jul 2026): the section links /guide/ and /guide/#chN, which
-    # 404 on roadielabs.com — the road guide pages have never been generated
-    # or deployed. Chapters content exists (guide/road-guide-content.json);
-    # remove this early return once /guide/ actually ships.
+    """Disabled: /guide/ pages are not generated or deployed on roadielabs.com."""
     return ""
-    if not chapters:
-        return ""
-
-    items = ""
-    for ch in chapters:
-        if ch["gated"]:
-            lock = ' <span class="rl-hp-guide-lock">&#128274;</span>'
-            tag = '<span class="rl-hp-guide-email-tag">EMAIL TO UNLOCK</span>'
-        else:
-            lock = ""
-            tag = '<span class="rl-hp-guide-free">FREE</span>'
-        items += f'''
-      <a href="{SITE_BASE_URL}/guide/#ch{ch["number"]}" class="rl-hp-guide-ch">
-        <span class="rl-hp-guide-num">CH {ch["number"]}</span>
-        <span class="rl-hp-guide-title">{esc(ch["title"])}{lock}</span>
-        <span class="rl-hp-guide-sub">{esc(ch["subtitle"])} {tag}</span>
-      </a>'''
-
-    return f'''<section class="rl-hp-guide" id="guide">
-    <div class="rl-hp-section-header rl-hp-section-header--teal">
-      <h2>THE ROAD RACING GUIDE</h2>
-    </div>
-    <div class="rl-hp-guide-intro">
-      <p>Everything you need to know about road racing &mdash; from bike setup to training to race-day execution. 8 chapters, written by coaches who actually race.</p>
-      <p class="rl-hp-guide-deal"><strong>The deal:</strong> Chapters 1&ndash;3 are free. Drop your email to unlock the full guide &mdash; nutrition, race tactics, race week protocol, and more.</p>
-    </div>
-    <div class="rl-hp-guide-grid">{items}
-    </div>
-    <div class="rl-hp-guide-cta">
-      <a href="{SITE_BASE_URL}/guide/" class="rl-hp-btn rl-hp-btn--primary" data-ga="guide_click">READ FREE CHAPTERS &rarr;</a>
-    </div>
-  </section>'''
 
 
 def build_hero(stats: dict, race_index: list = None) -> str:
@@ -1900,7 +1864,6 @@ def generate_homepage(race_index: list, race_data_dir: Path = None,
     latest_takes = build_latest_takes()
     how_it_works = build_how_it_works(stats)
     training_cta = build_training_cta()
-    guide_preview = build_guide_preview(chapters)
     testimonials = build_testimonials()
     email = build_email_capture()
     footer = build_footer()
@@ -1970,8 +1933,6 @@ def generate_homepage(race_index: list, race_data_dir: Path = None,
   {how_it_works}
 
   {training_cta}
-
-  {guide_preview}
 
   {testimonials}
 

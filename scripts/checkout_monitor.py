@@ -120,6 +120,7 @@ def check_checkout(brand_key: str) -> dict:
     payload = {
         "email": brand["monitor_email"],
         "name": "Checkout Monitor",
+        "product": "race_plan_4weekly",
         "races": [{
             "priority": "A",
             "name": "Synthetic Monitor Race",

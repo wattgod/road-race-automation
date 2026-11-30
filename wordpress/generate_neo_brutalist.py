@@ -945,6 +945,8 @@ def normalize_race_data(data: dict) -> dict:
             'distance': f"{vitals.get('distance_mi', '--')} mi" if vitals.get('distance_mi') else '--',
             'distance_mi': vitals.get('distance_mi', 0),
             'elevation': f"{vitals.get('elevation_ft', '--'):,} ft" if isinstance(vitals.get('elevation_ft'), (int, float)) else str(vitals.get('elevation_ft', '--')),
+            'elevation_ft': vitals.get('elevation_ft'),
+            'elevation_m': vitals.get('elevation_m'),
             'location': vitals.get('location', '--'),
             'location_badge': vitals.get('location_badge', vitals.get('location', '--')),
             # Structured address fields for JSON-LD (RL-15); absent → omitted.
@@ -1857,15 +1859,16 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
 
   form.addEventListener('submit',function(e){
     e.preventDefault();
+    var errEl=document.getElementById('rl-email-capture-error');
+    var btn=form.querySelector('button[type="submit"]');
+    if(errEl){errEl.textContent='';errEl.style.display='none';}
     var email=form.email.value.trim();
     if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-      alert('Please enter a valid email address.');return;
+      if(errEl){errEl.textContent='Enter a valid email address.';errEl.style.display='block';}
+      else{alert('Please enter a valid email address.');}
+      return;
     }
     if(form.website&&form.website.value) return;
-    /* Cache email */
-    try{
-      localStorage.setItem(LS_KEY,JSON.stringify({email:email,exp:Date.now()+EXPIRY_DAYS*86400000}));
-    }catch(ex){}
     /* POST to Worker */
     var payload={
       email:email,
@@ -1875,15 +1878,30 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
       source:form.source.value,
       website:form.website.value
     };
-    fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
-    /* GA4 */
-    if(typeof gtag==='function'){
-      gtag('event','email_capture',{race_slug:form.race_slug.value,source:'race_profile'});
-    }
-    /* Show success state */
-    form.style.display='none';
-    var success=document.getElementById('rl-email-capture-success');
-    if(success) success.style.display='block';
+    if(btn) btn.disabled=true;
+    fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){
+        if(!r.ok) throw new Error('status '+r.status);
+        /* Cache email */
+        try{
+          localStorage.setItem(LS_KEY,JSON.stringify({email:email,exp:Date.now()+EXPIRY_DAYS*86400000}));
+        }catch(ex){}
+        /* GA4 */
+        if(typeof gtag==='function'){
+          gtag('event','email_capture',{race_slug:form.race_slug.value,source:'race_profile'});
+        }
+        /* Show success state */
+        form.style.display='none';
+        var success=document.getElementById('rl-email-capture-success');
+        if(success) success.style.display='block';
+      })
+      .catch(function(){
+        if(btn) btn.disabled=false;
+        if(errEl){
+          errEl.textContent="That didn't go through. Try again in a minute.";
+          errEl.style.display='block';
+        }
+      });
   });
 })();
 
@@ -5655,15 +5673,16 @@ def linkify_alternatives(alt_text: str, race_index: list) -> str:
 
     # Build mapping from index; include common aliases as fallback
     name_map = _build_race_name_map(race_index) if race_index else {}
-    # Add well-known aliases that differ from display names
+    # Add well-known Roadie Labs road race aliases that differ from display names
     aliases = {
-        'Unbound': 'unbound-200',
-        
-        'BWR': 'bwr-california',
-        'Belgian Waffle Ride': 'bwr-california',
-        'Big Sugar': 'big-sugar',
-        'Land Run': 'mid-south',
-        'Leadville': 'leadville-trail-100-mtb',
+        'Maratona': 'maratona-dles-dolomites',
+        "L'Etape": 'letape-du-tour',
+        'Paris-Roubaix': 'paris-roubaix-challenge',
+        'Tour of Flanders': 'tour-of-flanders-sportive',
+        'Marmotte': 'la-marmotte',
+        'Strade Bianche': 'strade-bianche-gran-fondo',
+        'Triple Bypass': 'triple-bypass',
+        'PBP': 'paris-brest-paris',
     }
     for alias, slug in aliases.items():
         if alias not in name_map:
@@ -5699,6 +5718,7 @@ def build_email_capture(rd: dict) -> str:
           <button type="submit" class="rl-email-capture-btn">GET PREP KIT</button>
         </div>
       </form>
+      <p class="rl-email-capture-error" id="rl-email-capture-error" role="alert" style="display:none"></p>
       <div class="rl-email-capture-success" id="rl-email-capture-success" style="display:none">
         <p class="rl-email-capture-check">\u2713 Prep kit unlocked!</p>
         <a href="/race/{slug}/prep-kit/" class="rl-email-capture-link">Open Your {name} Prep Kit \u2192</a>
@@ -6487,6 +6507,8 @@ def get_page_css() -> str:
 .rl-neo-brutalist-page .rl-email-capture-input:focus {{ outline: none; border-color: var(--rl-color-signal-red); }}
 .rl-neo-brutalist-page .rl-email-capture-btn {{ font-family: var(--rl-font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; padding: 12px 18px; background: var(--rl-color-signal-red); color: var(--rl-color-white); border: 2px solid var(--rl-color-signal-red); cursor: pointer; white-space: nowrap; transition: background 0.2s; }}
 .rl-neo-brutalist-page .rl-email-capture-btn:hover {{ background: var(--rl-color-coral); }}
+.rl-neo-brutalist-page .rl-email-capture-btn:disabled {{ opacity: 0.6; cursor: wait; }}
+.rl-neo-brutalist-page .rl-email-capture-error {{ font-family: var(--rl-font-data); font-size: 12px; color: var(--rl-color-error); margin: 0 0 var(--rl-spacing-xs); }}
 .rl-neo-brutalist-page .rl-email-capture-fine {{ font-family: var(--rl-font-data); font-size: 10px; color: var(--rl-color-steel); letter-spacing: 1px; margin: 0; }}
 .rl-neo-brutalist-page .rl-email-capture-success {{ padding: var(--rl-spacing-sm) 0; }}
 .rl-neo-brutalist-page .rl-email-capture-check {{ font-family: var(--rl-font-data); font-size: 14px; font-weight: 700; color: var(--rl-color-coral); margin: 0 0 var(--rl-spacing-xs); }}

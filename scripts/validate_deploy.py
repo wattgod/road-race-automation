@@ -251,7 +251,7 @@ def check_og_images(v):
 def check_race_page_seo(v):
     """Spot-check SEO elements on a race page."""
     print("\n[Race Page SEO]")
-    body = curl_body(f"{BASE_URL}/race/unbound-200/")
+    body = curl_body(f"{BASE_URL}/race/maratona-dles-dolomites/")
     
     v.check("<title>" in body.lower(), "Has <title> tag", "Missing title")
     v.check('og:title' in body, "Has og:title", "Missing og:title meta")
