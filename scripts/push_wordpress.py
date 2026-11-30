@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -23,8 +24,31 @@ load_dotenv()
 os.environ["COPYFILE_DISABLE"] = "1"
 TAR_NO_MAC_METADATA = ("--exclude=._*",)
 
+SAFE_REMOTE_PATH_RE = re.compile(r"^(~?/[a-zA-Z0-9/_.-]+)$")
+
+
+def _validate_remote_base(path: str) -> str:
+    """Validate REMOTE_BASE against a strict safe-path regex."""
+    if not isinstance(path, str) or not SAFE_REMOTE_PATH_RE.match(path) or ".." in path.split("/"):
+        raise ValueError(f"Unsafe REMOTE_BASE path: {path!r}")
+    return path
+
+
+def _quote_remote_path(path: str) -> str:
+    """Safely quote a remote path for SSH shell commands.
+
+    Preserves leading '~/' expansion by emitting '"$HOME/" + shlex.quote(rel)'
+    so single quotes never suppress tilde expansion.
+    """
+    if path.startswith("~/"):
+        return '"$HOME/"' + shlex.quote(path[2:])
+    return shlex.quote(path)
+
+
 SSH_KEY = Path.home() / ".ssh" / "roadlabs_key"
-REMOTE_BASE = os.environ.get("REMOTE_BASE", "/home/customer/www/roadielabs.com/public_html")
+REMOTE_BASE = _validate_remote_base(
+    os.environ.get("REMOTE_BASE", "/home/customer/www/roadielabs.com/public_html")
+)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = PROJECT_ROOT / "scripts"
 
@@ -123,7 +147,7 @@ def sync_index(index_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {REMOTE_BASE}/search && chmod 755 {REMOTE_BASE}/search",
+                f"mkdir -p {_quote_remote_path(f'{REMOTE_BASE}/search')} && chmod 755 {_quote_remote_path(f'{REMOTE_BASE}/search')}",
             ],
             check=True,
             capture_output=True,
@@ -203,8 +227,8 @@ def sync_widget(widget_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {REMOTE_BASE}/search {REMOTE_BASE}/road-races && "
-                f"chmod 755 {REMOTE_BASE}/search {REMOTE_BASE}/road-races",
+                f"mkdir -p {_quote_remote_path(f'{REMOTE_BASE}/search')} {_quote_remote_path(f'{REMOTE_BASE}/road-races')} && "
+                f"chmod 755 {_quote_remote_path(f'{REMOTE_BASE}/search')} {_quote_remote_path(f'{REMOTE_BASE}/road-races')}",
             ],
             check=True,
             capture_output=True,
@@ -271,7 +295,7 @@ def sync_guide(guide_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}/guide-assets {remote_base}/media",
+                f"mkdir -p {_quote_remote_path(f'{remote_base}/guide-assets')} {_quote_remote_path(f'{remote_base}/media')}",
             ],
             check=True,
             capture_output=True,
@@ -335,7 +359,7 @@ def sync_guide(guide_dir: str):
                     [
                         "ssh", "-i", str(SSH_KEY), "-p", port,
                         f"{user}@{host}",
-                        f"mkdir -p {remote_base}/media",
+                        f"mkdir -p {_quote_remote_path(f'{remote_base}/media')}",
                     ],
                     check=True,
                     capture_output=True,
@@ -357,7 +381,7 @@ def sync_guide(guide_dir: str):
                     [
                         "ssh", "-i", str(SSH_KEY), "-p", port,
                         f"{user}@{host}",
-                        f"tar -xf - -C {remote_base}/media",
+                        f"tar -xf - -C {_quote_remote_path(f'{remote_base}/media')}",
                     ],
                     stdin=tar_cmd.stdout,
                     capture_output=True,
@@ -415,13 +439,13 @@ def sync_guide_cluster(cluster_dir: str):
     remote_base = f"{REMOTE_BASE}/guide"
 
     # Create remote directory structure
-    chapter_mkdir = " ".join(f"{remote_base}/{d.name}" for d in chapter_dirs)
+    chapter_mkdir = " ".join(_quote_remote_path(f"{remote_base}/{d.name}") for d in chapter_dirs)
     try:
         subprocess.run(
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base} {chapter_mkdir}",
+                f"mkdir -p {_quote_remote_path(remote_base)} {chapter_mkdir}",
             ],
             check=True,
             capture_output=True,
@@ -442,7 +466,7 @@ def sync_guide_cluster(cluster_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base}",
+            f"tar -xf - -C {_quote_remote_path(remote_base)}",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -469,7 +493,7 @@ def sync_guide_cluster(cluster_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod -R 755 {remote_base}",
+                f"chmod -R 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -510,7 +534,7 @@ def sync_homepage(homepage_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -559,7 +583,7 @@ def sync_goals(goals_file: str):
     remote_base = f"{REMOTE_BASE}/goals"
     try:
         subprocess.run(["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-                        f"mkdir -p {remote_base}"],
+                        f"mkdir -p {_quote_remote_path(remote_base)}"],
                        check=True, capture_output=True, text=True, timeout=30)
         subprocess.run(["scp", "-i", str(SSH_KEY), "-P", port, str(html_path),
                         f"{user}@{host}:{remote_base}/index.html"],
@@ -589,7 +613,7 @@ def sync_exit_interview(exit_file: str):
     try:
         subprocess.run(
             ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-             f"mkdir -p {remote_base} && chmod 755 {REMOTE_BASE}/coaching {remote_base}"],
+             f"mkdir -p {_quote_remote_path(remote_base)} && chmod 755 {_quote_remote_path(f'{REMOTE_BASE}/coaching')} {_quote_remote_path(remote_base)}"],
             check=True, capture_output=True, text=True, timeout=15,
         )
         subprocess.run(
@@ -624,7 +648,7 @@ def sync_race_debrief(debrief_file: str):
     remote_base = f"{REMOTE_BASE}/race-debrief"
     try:
         subprocess.run(["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-                        f"mkdir -p {remote_base}"],
+                        f"mkdir -p {_quote_remote_path(remote_base)}"],
                        check=True, capture_output=True, text=True, timeout=30)
         subprocess.run(["scp", "-i", str(SSH_KEY), "-P", port, str(html_path),
                         f"{user}@{host}:{remote_base}/index.html"],
@@ -660,7 +684,7 @@ def sync_about(about_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -764,7 +788,7 @@ def sync_questionnaire(questionnaire_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base} && chmod 755 {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)} && chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -862,7 +886,7 @@ def sync_coaching(coaching_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -878,7 +902,7 @@ def sync_coaching(coaching_file: str):
     # isn't there. Any failure stops the deploy.
     try:
         subprocess.run(
-            ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}", f"mkdir -p {remote_base}/img"],
+            ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}", f"mkdir -p {_quote_remote_path(f'{remote_base}/img')}"],
             check=True, capture_output=True, text=True, timeout=15,
         )
         subprocess.run(
@@ -973,7 +997,7 @@ def sync_success(output_dir: str):
                 [
                     "ssh", "-i", str(SSH_KEY), "-p", port,
                     f"{user}@{host}",
-                    f"mkdir -p {remote_dir}",
+                    f"mkdir -p {_quote_remote_path(remote_dir)}",
                 ],
                 check=True,
                 capture_output=True,
@@ -1058,7 +1082,7 @@ def sync_consulting(consulting_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1135,7 +1159,7 @@ def sync_consult_intake(consult_intake_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1212,7 +1236,7 @@ def sync_legal(output_dir: str):
         remote_dir = f"{REMOTE_BASE}/{slug}"
         try:
             subprocess.run(
-                ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}", f"mkdir -p {remote_dir}"],
+                ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}", f"mkdir -p {_quote_remote_path(remote_dir)}"],
                 check=True, capture_output=True, text=True, timeout=15,
             )
             subprocess.run(
@@ -1265,7 +1289,7 @@ def sync_training_plans(training_plans_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1343,7 +1367,7 @@ def sync_methodology(methodology_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1415,7 +1439,7 @@ def sync_coaching_apply(apply_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1502,7 +1526,7 @@ def sync_og(og_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1523,7 +1547,7 @@ def sync_og(og_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base}",
+            f"tar -xf - -C {_quote_remote_path(remote_base)}",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -1668,7 +1692,7 @@ def sync_pages(pages_dir: str, prep_kit_dir=None):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base} && chmod 755 {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)} && chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1725,7 +1749,7 @@ def sync_pages(pages_dir: str, prep_kit_dir=None):
             ssh_cmd = [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"tar -xf - -C {remote_base}",
+                f"tar -xf - -C {_quote_remote_path(remote_base)}",
             ]
 
             tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -1752,7 +1776,7 @@ def sync_pages(pages_dir: str, prep_kit_dir=None):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base}",
+                f"chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -1799,11 +1823,11 @@ def _retire_dirs(host, user, port, remote_base, pick, label) -> bool:
     ssh_base = ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}"]
     try:
         listing = subprocess.run(
-            ssh_base + [f"ls -1 {remote_base}"],
+            ssh_base + [f"ls -1 {_quote_remote_path(remote_base)}"],
             check=True, capture_output=True, text=True, timeout=30,
         ).stdout.split()
         htaccess = subprocess.run(
-            ssh_base + [f"cat {REMOTE_BASE}/.htaccess"],
+            ssh_base + [f"cat {_quote_remote_path(f'{REMOTE_BASE}/.htaccess')}"],
             check=True, capture_output=True, text=True, timeout=30,
         ).stdout
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
@@ -1817,7 +1841,7 @@ def _retire_dirs(host, user, port, remote_base, pick, label) -> bool:
             print(f"    {name}")
     if not safe:
         return True
-    targets = " ".join(f"{remote_base}/{name}" for name in safe)
+    targets = " ".join(_quote_remote_path(f"{remote_base}/{name}") for name in safe)
     try:
         subprocess.run(
             ssh_base + [f"rm -rf {targets}"],
@@ -1855,16 +1879,6 @@ def retire_stale_power_rankings(host, user, port, remote_base, season) -> bool:
         lambda listing: stale_power_rankings_dirs(listing, season),
         "past-season power rankings",
     )
-    targets = " ".join(f"{remote_base}/{name}" for name in stale)
-    try:
-        subprocess.run(
-            ssh_base + [f"rm -rf {targets}"],
-            check=True, capture_output=True, text=True, timeout=30,
-        )
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        return False
-    print(f"  Retired past-season pages: {', '.join(stale)}")
-    return True
 
 
 REDIRECT_BLOCK = """\
@@ -1968,51 +1982,8 @@ RewriteRule ^race/nordsjorittet/?$ https://gravelgodcycling.com/race/nordsjoritt
 RewriteRule ^race/nordsjorittet/(.*)$ https://gravelgodcycling.com/race/nordsjorittet/ [R=301,L]
 RewriteRule ^race/nordsjorittet\\.md$ https://gravelgodcycling.com/race/nordsjorittet.md [R=301,L]
 
-# WP race guide pages → static race pages (duplicate content fix)
-RewriteRule ^barry-roubaix-race-guide/?$ /race/barry-roubaix/ [R=301,L]
-RewriteRule ^belgian-waffle-ride-race-guide/?$ /race/bwr-california/ [R=301,L]
-RewriteRule ^traka-360-race-guide/?$ /race/the-traka/ [R=301,L]
-RewriteRule ^unbound-gravel-200-race-guide/?$ /race/unbound-200/ [R=301,L]
-RewriteRule ^the-rad-race-guide/?$ /race/the-rad/ [R=301,L]
-RewriteRule ^sbt-grvl-race-guide/?$ /race/steamboat-gravel/ [R=301,L]
-RewriteRule ^rooted-vermont-race-guide/?$ /race/rooted-vermont/ [R=301,L]
-RewriteRule ^ned-gravel-race-guide/?$ /race/ned-gravel/ [R=301,L]
-RewriteRule ^mid-south-race-guide/?$ /race/mid-south/ [R=301,L]
-RewriteRule ^leadville-trail-100-mtb-race-guide/?$ /race/leadville-100/ [R=301,L]
-RewriteRule ^gravel-worlds-race-guide/?$ /race/gravel-worlds/ [R=301,L]
-RewriteRule ^gravel-locos-race-guide/?$ /race/gravel-locos/ [R=301,L]
-RewriteRule ^dirty-reiver-race-guide/?$ /race/dirty-reiver/ [R=301,L]
-RewriteRule ^crusher-tushar-race-guide/?$ /race/crusher-in-the-tushar/ [R=301,L]
-RewriteRule ^big-sugar-race-guide/?$ /race/big-sugar/ [R=301,L]
-RewriteRule ^big-horn-gravel-race-guide/?$ /race/big-horn-gravel/ [R=301,L]
-RewriteRule ^bwr-cedar-city-race-guide/?$ /race/bwr-cedar-city/ [R=301,L]
-RewriteRule ^oregon-trail-gravel-race-guide/?$ /race/oregon-trail-gravel/ [R=301,L]
-RewriteRule ^rebeccas-private-idaho-race-guide/?$ /race/rebeccas-private-idaho/ [R=301,L]
-RewriteRule ^migration-gravel-race-guide/?$ /race/migration-gravel-race/ [R=301,L]
-RewriteRule ^the-rift-race-guide/?$ /race/the-rift/ [R=301,L]
-RewriteRule ^sea-otter-gravel-race-guide/?$ /race/sea-otter-gravel/ [R=301,L]
-
-# Short WP pages → static race pages (duplicate content fix)
-RewriteRule ^barry-roubaix/?$ /race/barry-roubaix/ [R=301,L]
-RewriteRule ^belgian-waffle-ride/?$ /race/bwr-california/ [R=301,L]
-RewriteRule ^sbt-grvl/?$ /race/steamboat-gravel/ [R=301,L]
-RewriteRule ^mid-south/?$ /race/mid-south/ [R=301,L]
-RewriteRule ^unbound-200-2/?$ /race/unbound-200/ [R=301,L]
-RewriteRule ^unbound-200/?$ /race/unbound-200/ [R=301,L]
-RewriteRule ^crusher-in-the-tushar/?$ /race/crusher-in-the-tushar/ [R=301,L]
-RewriteRule ^gravel-worlds/?$ /race/gravel-worlds/ [R=301,L]
-RewriteRule ^big-sugar/?$ /race/big-sugar/ [R=301,L]
-
-# /midsouth → TrainingPeaks plan (was PrettyLinks, now static redirect)
-# TODO: Update TrainingPeaks URL for Roadie Labs (current URL still references gravel-god product)
-RewriteRule ^midsouth/?$ https://www.trainingpeaks.com/training-plans/cycling/gran-fondo-century/tp-260379/gravel-god-the-midsouth-base-to-race [R=307,L]
-
 # /about-me/ → /about/ (old WP page trashed, consolidate 1,169 impressions)
 RewriteRule ^about-me/?$ /about/ [R=301,L]
-
-# WP media attachment slugs hijacking /race/ paths
-RewriteRule ^race/dirty-kanza/?$ /race/unbound-200/ [R=301,L]
-RewriteRule ^race/oregon-trail-gravel-grinder/?$ /race/oregon-trail-gravel/ [R=301,L]
 
 # /products/training-plans/ was a duplicate of /training-plans/
 RewriteRule ^products/training-plans/?$ /training-plans/ [R=301,L]
@@ -2150,7 +2121,7 @@ def sync_redirects():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"cat {remote_htaccess}",
+                f"cat {_quote_remote_path(remote_htaccess)}",
             ],
             capture_output=True,
             text=True,
@@ -2174,7 +2145,7 @@ def sync_redirects():
         [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"cp {remote_htaccess} {remote_htaccess}.bak-$(date +%Y%m%d-%H%M%S)",
+            f"cp {_quote_remote_path(remote_htaccess)} {_quote_remote_path(remote_htaccess)}.bak-$(date +%Y%m%d-%H%M%S)",
         ],
         capture_output=True, text=True, timeout=15,
     )
@@ -2202,7 +2173,7 @@ def sync_redirects():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"cat > {remote_htaccess}",
+                f"cat > {_quote_remote_path(remote_htaccess)}",
             ],
             input=updated,
             capture_output=True,
@@ -2311,7 +2282,7 @@ def sync_sitemap():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"cat > {remote_root}/sitemap.xml",
+                f"cat > {_quote_remote_path(f'{remote_root}/sitemap.xml')}",
             ],
             input=sitemap_index,
             capture_output=True,
@@ -2377,8 +2348,8 @@ def sync_ab():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_ab} && chmod 755 {remote_ab} && "
-                f"rm -f {remote_ab}/rl-ab-tests.*.js",
+                f"mkdir -p {_quote_remote_path(remote_ab)} && chmod 755 {_quote_remote_path(remote_ab)} && "
+                f"rm -f {_quote_remote_path(remote_ab)}/rl-ab-tests.*.js",
             ],
             check=True, capture_output=True, text=True, timeout=15,
         )
@@ -2478,7 +2449,7 @@ def sync_photos(photos_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -2499,7 +2470,7 @@ def sync_photos(photos_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base}",
+            f"tar -xf - -C {_quote_remote_path(remote_base)}",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -2556,7 +2527,7 @@ def sync_prep_kits(prep_kit_dir: str):
                 [
                     "ssh", "-i", str(SSH_KEY), "-p", port,
                     f"{user}@{host}",
-                    f"mkdir -p {REMOTE_BASE}/prep-kit",
+                    f"mkdir -p {_quote_remote_path(f'{REMOTE_BASE}/prep-kit')}",
                 ],
                 check=True,
                 capture_output=True,
@@ -2597,7 +2568,7 @@ def sync_prep_kits(prep_kit_dir: str):
             ssh_cmd = [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"tar -xf - -C {remote_base}",
+                f"tar -xf - -C {_quote_remote_path(remote_base)}",
             ]
 
             tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -2665,7 +2636,7 @@ def sync_plan_pages(plan_dir: str):
             ssh_cmd = [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"tar -xf - -C {remote_base}",
+                f"tar -xf - -C {_quote_remote_path(remote_base)}",
             ]
 
             tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -2732,7 +2703,7 @@ def sync_tire_guides(tire_guide_dir: str):
             ssh_cmd = [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"tar -xf - -C {remote_base}",
+                f"tar -xf - -C {_quote_remote_path(remote_base)}",
             ]
 
             tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -2791,7 +2762,7 @@ def sync_series(series_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base} && chmod 755 {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)} && chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -2811,7 +2782,7 @@ def sync_series(series_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base}",
+            f"tar -xf - -C {_quote_remote_path(remote_base)}",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -2838,7 +2809,7 @@ def sync_series(series_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base}",
+                f"chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -2880,7 +2851,7 @@ def sync_blog_index(index_page: str, index_json: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -2933,7 +2904,7 @@ def sync_blog_index(index_page: str, index_json: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base}",
+                f"chmod 755 {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -2989,7 +2960,7 @@ def sync_blog(blog_dir: str):
             ssh_cmd = [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base} && tar -xf - -C {remote_base} && chmod 755 {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)} && tar -xf - -C {_quote_remote_path(remote_base)} && chmod 755 {_quote_remote_path(remote_base)}",
             ]
 
             tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -3049,7 +3020,7 @@ def sync_courses(course_dir: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True, capture_output=True, text=True, timeout=15,
         )
@@ -3065,7 +3036,7 @@ def sync_courses(course_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base} && find {remote_base} -type d -exec chmod 755 {{}} \\;",
+            f"tar -xf - -C {_quote_remote_path(remote_base)} && find {_quote_remote_path(remote_base)} -type d -exec chmod 755 {{}} \\;",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)
@@ -3112,7 +3083,7 @@ def sync_mission_control(mc_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -3181,7 +3152,7 @@ def sync_courses_page(courses_page_file: str):
     remote_assets = f"{REMOTE_BASE}/race/assets"
     steps = [
         ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-         f"mkdir -p {remote_base} {remote_assets}"],
+         f"mkdir -p {_quote_remote_path(remote_base)} {_quote_remote_path(remote_assets)}"],
         ["scp", "-i", str(SSH_KEY), "-P", port, str(html_path),
          f"{user}@{host}:{remote_base}/index.html"],
     ] + [
@@ -3190,7 +3161,7 @@ def sync_courses_page(courses_page_file: str):
         for asset in assets
     ] + [
         ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-         f"chmod 755 {remote_base} && chmod 644 {remote_base}/index.html"],
+         f"chmod 755 {_quote_remote_path(remote_base)} && chmod 644 {_quote_remote_path(f'{remote_base}/index.html')}"],
     ]
     for cmd in steps:
         try:
@@ -3228,7 +3199,7 @@ def sync_insights(insights_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -3302,7 +3273,7 @@ def sync_insights(insights_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base} && chmod 644 {remote_base}/index.html",
+                f"chmod 755 {_quote_remote_path(remote_base)} && chmod 644 {_quote_remote_path(f'{remote_base}/index.html')}",
             ],
             check=True,
             capture_output=True,
@@ -3338,7 +3309,7 @@ def sync_whitepaper(whitepaper_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -3395,7 +3366,7 @@ def sync_whitepaper(whitepaper_file: str):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base} && chmod 644 {remote_base}/index.html",
+                f"chmod 755 {_quote_remote_path(remote_base)} && chmod 644 {_quote_remote_path(f'{remote_base}/index.html')}",
             ],
             check=True,
             capture_output=True,
@@ -3431,7 +3402,7 @@ def sync_embed():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -3470,7 +3441,7 @@ def sync_embed():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base} && chmod 644 {remote_base}/*",
+                f"chmod 755 {_quote_remote_path(remote_base)} && chmod 644 {_quote_remote_path(remote_base)}/*",
             ],
             check=True,
             capture_output=True,
@@ -3506,7 +3477,7 @@ def sync_rss():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"mkdir -p {remote_base}",
+                f"mkdir -p {_quote_remote_path(remote_base)}",
             ],
             check=True,
             capture_output=True,
@@ -3543,7 +3514,7 @@ def sync_rss():
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                f"chmod 755 {remote_base} && chmod 644 {remote_base}/races.xml",
+                f"chmod 755 {_quote_remote_path(remote_base)} && chmod 644 {_quote_remote_path(f'{remote_base}/races.xml')}",
             ],
             check=True,
             capture_output=True,
@@ -3619,7 +3590,7 @@ def sync_llms_txt():
             print(f"✗ Error uploading {filename}: {e}")
 
     # Fix permissions (only the files this function targets, not the whole root)
-    remote_targets = " ".join(f"{remote_base}/{f}" for f in filenames)
+    remote_targets = " ".join(_quote_remote_path(f"{remote_base}/{f}") for f in filenames)
     try:
         subprocess.run(
             [
@@ -3660,7 +3631,7 @@ def sync_security_txt(host: str, user: str, port: str):
     try:
         subprocess.run(
             ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-             f"mkdir -p {remote_dir} && chmod 755 {remote_dir}"],
+             f"mkdir -p {_quote_remote_path(remote_dir)} && chmod 755 {_quote_remote_path(remote_dir)}"],
             check=True, capture_output=True, text=True, timeout=15,
         )
         subprocess.run(
@@ -3670,7 +3641,7 @@ def sync_security_txt(host: str, user: str, port: str):
         )
         subprocess.run(
             ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}",
-             f"chmod 644 {remote_dir}/security.txt"],
+             f"chmod 644 {_quote_remote_path(f'{remote_dir}/security.txt')}"],
             check=True, capture_output=True, text=True, timeout=15,
         )
     except subprocess.CalledProcessError as e:
@@ -3710,7 +3681,7 @@ def sync_favicons(web_dir: str = "web"):
             [
                 "ssh", "-i", str(SSH_KEY), "-p", port,
                 f"{user}@{host}",
-                "chmod 644 " + " ".join(f"{REMOTE_BASE}/{n}" for n in FAVICON_FILES),
+                "chmod 644 " + " ".join(_quote_remote_path(f"{REMOTE_BASE}/{n}") for n in FAVICON_FILES),
             ],
             check=True, capture_output=True, text=True, timeout=15,
         )
@@ -3760,7 +3731,7 @@ def sync_markdown(markdown_dir: str):
         ssh_cmd = [
             "ssh", "-i", str(SSH_KEY), "-p", port,
             f"{user}@{host}",
-            f"tar -xf - -C {remote_base}",
+            f"tar -xf - -C {_quote_remote_path(remote_base)}",
         ]
 
         tar_proc = subprocess.Popen(tar_cmd, stdout=subprocess.PIPE)

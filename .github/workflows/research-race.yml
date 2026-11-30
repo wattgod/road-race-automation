@@ -30,6 +30,9 @@ on:
   repository_dispatch:
     types: [research-race]
 
+permissions:
+  contents: write
+
 jobs:
   research:
     runs-on: ubuntu-latest

@@ -21,6 +21,7 @@ from pathlib import Path
 
 from generate_neo_brutalist import (
     SITE_BASE_URL,
+    _safe_json_for_script,
     get_page_css,
     build_inline_js,
     write_shared_assets,
@@ -437,8 +438,8 @@ def build_jsonld() -> str:
             },
         ],
     }
-    wp_tag = f'<script type="application/ld+json">{json.dumps(webpage, separators=(",", ":"))}</script>'
-    faq_tag = f'<script type="application/ld+json">{json.dumps(faq, separators=(",", ":"))}</script>'
+    wp_tag = f'<script type="application/ld+json">{_safe_json_for_script(webpage, separators=(",", ":"))}</script>'
+    faq_tag = f'<script type="application/ld+json">{_safe_json_for_script(faq, separators=(",", ":"))}</script>'
     return f'{wp_tag}\n  {faq_tag}'
 
 

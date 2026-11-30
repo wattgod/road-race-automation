@@ -1379,52 +1379,52 @@ def build_pk_logistics(raw: dict, rd: dict) -> str:
 # ── Task 5: Terrain-Specific Tire Recommendations ────────────
 
 # Tire recommendations by terrain category with links to reviews
-# Source: bicyclerollingresistance.com
-BRR_BASE = "https://www.bicyclerollingresistance.com/cx-road-reviews"
+# Source: bicyclerollingresistance.com (road bike reviews)
+BRR_BASE = "https://www.bicyclerollingresistance.com/road-bike-reviews"
 TIRE_RECS_BY_TERRAIN = {
     "fast": {
-        "label": "Fast Road (smooth tarmac, low technicality)",
+        "label": "Fast Tarmac (smooth pavement, climbing & gran fondos)",
         "tires": [
-            ("Continental Terra Speed 40", f"{BRR_BASE}/continental-terra-speed-40"),
-            ("Schwalbe G-One RS 40", f"{BRR_BASE}/schwalbe-g-one-rs"),
-            ("Panaracer RoadKing TLC 40", f"{BRR_BASE}/panaracer-road-king"),
-            ("Challenge Getaway Pro 40", f"{BRR_BASE}/challenge-getaway-pro-htlr"),
+            ("Continental Grand Prix 5000 S TR 28", f"{BRR_BASE}/continental-grand-prix-5000-s-tr"),
+            ("Vittoria Corsa Pro TLR 28", f"{BRR_BASE}/vittoria-corsa-pro-tlr"),
+            ("Pirelli P Zero Race TLR RS 28", f"{BRR_BASE}/pirelli-p-zero-race-tlr-rs"),
+            ("Schwalbe Pro One TLE 28", f"{BRR_BASE}/schwalbe-pro-one-tle"),
         ],
     },
     "mixed": {
-        "label": "Mixed Terrain (variable surfaces, moderate technicality)",
+        "label": "Rough Tarmac & Technical Descents (chipseal, mountain passes)",
         "tires": [
-            ("Continental Terra Trail 40", f"{BRR_BASE}/continental-terra-trail"),
-            ("Pirelli Cinturato Road M 45", f"{BRR_BASE}/pirelli-road-m-45"),
-            ("Specialized Pathfinder Pro 42", f"{BRR_BASE}/specialized-pathfinder-pro"),
-            ("Panaracer RoadKing SK 40", f"{BRR_BASE}/panaracer-road-king-sk"),
+            ("Continental Grand Prix 5000 S TR 30", f"{BRR_BASE}/continental-grand-prix-5000-s-tr-30"),
+            ("Continental Grand Prix 5000 AS TR 32", f"{BRR_BASE}/continental-grand-prix-5000-all-season-tr"),
+            ("Vittoria Corsa Pro Control TLR 30", f"{BRR_BASE}/vittoria-corsa-pro-control-tlr"),
+            ("Pirelli P Zero Race TLR 30", f"{BRR_BASE}/pirelli-p-zero-race-tlr"),
         ],
     },
-    "technical": {
-        "label": "Technical Terrain (rocky, loose, singletrack)",
+    "cobbles": {
+        "label": "Cobbles, Pav\u00e9 & Strade Bianche Sectors",
         "tires": [
-            ("Schwalbe G-One Bite 40", f"{BRR_BASE}/schwalbe-g-one-bite"),
-            ("Maxxis Reaver 45", f"{BRR_BASE}/maxxis-reaver-hypr-x"),
-            ("Pirelli Cinturato Road S 40", f"{BRR_BASE}/pirelli-road-s"),
-            ("WTB Resolute 42", f"{BRR_BASE}/wtb-resolute"),
+            ("Continental Grand Prix 5000 S TR 32", f"{BRR_BASE}/continental-grand-prix-5000-s-tr-32"),
+            ("Continental Grand Prix 5000 AS TR 32", f"{BRR_BASE}/continental-grand-prix-5000-all-season-tr"),
+            ("Vittoria Corsa Pro Control TLR 32", f"{BRR_BASE}/vittoria-corsa-pro-control-tlr"),
+            ("Challenge Strada Bianca Pro HTLR 30", f"{BRR_BASE}/challenge-strada-bianca-pro-htlr"),
         ],
     },
-    "chunky": {
-        "label": "Chunky/Sharp Rock (flat protection critical)",
+    "wet": {
+        "label": "Wet Weather & Exposed Classics (grip & puncture protection)",
         "tires": [
-            ("Continental Terra Speed 45", f"{BRR_BASE}/continental-terra-speed-45"),
-            ("Specialized Pathfinder Pro 47", f"{BRR_BASE}/specialized-pathfinder-pro-47"),
-            ("Schwalbe G-One RS 45", f"{BRR_BASE}/schwalbe-g-one-rs-45"),
-            ("Challenge Getaway Pro 45", f"{BRR_BASE}/challenge-getaway-pro-htlr-45"),
+            ("Continental Grand Prix 5000 AS TR 30", f"{BRR_BASE}/continental-grand-prix-5000-all-season-tr"),
+            ("Vittoria Corsa Pro Control TLR 30", f"{BRR_BASE}/vittoria-corsa-pro-control-tlr"),
+            ("Pirelli Cinturato Velo TLR 28", f"{BRR_BASE}/pirelli-cinturato-velo"),
+            ("Schwalbe Pro One TLE 30", f"{BRR_BASE}/schwalbe-pro-one-tle"),
         ],
     },
-    "mud": {
-        "label": "Mud / Wet Conditions",
+    "puncture": {
+        "label": "Broken Pavement & High-Debris Roads (flat protection critical)",
         "tires": [
-            ("Schwalbe G-One Ultrabite 40", f"{BRR_BASE}/schwalbe-g-one-ultrabite"),
-            ("Tufo Road Swampero 44", f"{BRR_BASE}/tufo-road-swampero-44"),
-            ("Schwalbe G-One Overland 50", f"{BRR_BASE}/schwalbe-g-one-overland"),
-            ("Pirelli Cinturato Road M 45", f"{BRR_BASE}/pirelli-road-m-45"),
+            ("Continental Grand Prix 5000 AS TR 32", f"{BRR_BASE}/continental-grand-prix-5000-all-season-tr"),
+            ("Pirelli Cinturato Velo TLR 32", f"{BRR_BASE}/pirelli-cinturato-velo"),
+            ("Continental Grand Prix 4-Season 28", f"{BRR_BASE}/continental-grand-prix-4-season"),
+            ("Schwalbe One TLE 30", f"{BRR_BASE}/schwalbe-one-tle"),
         ],
     },
 }
@@ -1491,34 +1491,41 @@ def build_tire_recommendation(raw: dict, rd: dict) -> str:
 
     tips = []
 
-    # Width recommendations based on technicality
-    if tech_rating >= 4:
-        tips.append("Run 45mm+ tires for technical terrain confidence and flat protection")
-    elif tech_rating >= 3:
-        tips.append("Run 40-45mm tires to balance speed with on-road capability")
-    elif tech_rating >= 2:
-        tips.append("Run 38-42mm tires \u2014 the course is mostly fast with some rough sections")
+    is_cobbles = bool(
+        re.search(
+            r"\b(?:cobbles?|cobblestones?|cobblestoned|pav[e\u00e9]|kasseien|strade bianche|white roads?|gravel sectors?|unpaved)\b",
+            combined,
+        )
+    )
+    is_wet = bool(re.search(r"\b(?:wet|rain|rainy|mud|muddy|slick)\b", combined))
+    is_rough = bool(re.search(r"\b(?:chipseal|rough|broken|potholes?|debris)\b", combined))
+
+    # Width recommendations based on road surface and technicality
+    if is_cobbles:
+        tips.append("Run 30-34mm tubeless road tires at lower pressure (55-65 psi) to absorb cobbles and prevent pinch flats")
+    elif is_rough or tech_rating >= 3:
+        tips.append("Run 28-32mm road tires for confident cornering grip on technical descents and rough pavement")
     else:
-        tips.append("Run 35-40mm tires \u2014 smooth road roads favor speed")
+        tips.append("Run 28-30mm fast-rolling road tires \u2014 smooth tarmac rewards low rolling resistance")
 
-    # Surface-specific advice
-    if any(kw in combined for kw in ["limestone", "flint", "sharp", "rocky"]):
-        tips.append("Tubeless setup strongly recommended \u2014 sharp rock puncture risk is high")
-    if any(kw in combined for kw in ["mud", "clay", "wet"]):
-        tips.append("Run aggressive tread pattern with mud-clearing capability")
-    if any(kw in combined for kw in ["sand", "loose"]):
-        tips.append("Lower pressure 2-3 psi for traction on loose surfaces")
-    if any(kw in combined for kw in ["singletrack", "technical"]):
-        tips.append("Consider MTB-style tread for singletrack sections")
+    # Surface-specific road advice
+    if is_cobbles:
+        tips.append("Tubeless setup with fresh sealant strongly recommended \u2014 cobbles and rough sectors punish inner tubes")
+    if is_wet:
+        tips.append("Prioritize high-grip wet-weather compounds and drop 5 psi if roads are slick")
+    if is_rough:
+        tips.append("Inspect sidewalls and consider reinforced all-season casings on rough or chipseal sections")
+    if any(kw in combined for kw in ["descent", "hairpin", "switchback", "pass", "alpine", "dolomite"]):
+        tips.append("Check brake pads and tire wear before race day \u2014 steep mountain descents demand predictable grip")
 
-    # Classify terrain category for BRR tire picks
-    if any(kw in combined for kw in ["mud", "clay", "wet"]):
-        tire_cat = "mud"
-    elif any(kw in combined for kw in ["limestone", "flint", "sharp", "chunk"]):
-        tire_cat = "chunky"
-    elif tech_rating >= 4 or any(kw in combined for kw in ["singletrack", "technical", "rocky"]):
-        tire_cat = "technical"
-    elif tech_rating >= 2:
+    # Classify road terrain category for BRR tire picks
+    if is_cobbles:
+        tire_cat = "cobbles"
+    elif is_wet:
+        tire_cat = "wet"
+    elif is_rough:
+        tire_cat = "puncture"
+    elif tech_rating >= 3:
         tire_cat = "mixed"
     else:
         tire_cat = "fast"
@@ -1539,7 +1546,7 @@ def build_tire_recommendation(raw: dict, rd: dict) -> str:
         <ul>{tips_html}</ul>
         <p style="margin:12px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--rl-color-signal-red)">Top Picks for This Course:</p>
         <ul>{tire_links}</ul>
-        <p style="font-size:11px;color:var(--rl-color-secondary-blue);margin:8px 0 0">Rolling resistance data via <a href="https://www.bicyclerollingresistance.com/cx-road-reviews" target="_blank" rel="noopener" style="color:var(--rl-color-signal-red)">bicyclerollingresistance.com</a></p>
+        <p style="font-size:11px;color:var(--rl-color-secondary-blue);margin:8px 0 0">Rolling resistance data via <a href="{esc(BRR_BASE)}" target="_blank" rel="noopener" style="color:var(--rl-color-signal-red)">bicyclerollingresistance.com</a></p>
       </div>'''
 
     if not tips:
@@ -1824,17 +1831,12 @@ def _tire_crosslink_text(rd: dict) -> str:
 def build_pk_equipment(guide_sections: dict, raw: dict, rd: dict) -> str:
     """Build Section 4: Equipment & Packing Checklist."""
     section = guide_sections.get("ch7-equipment")
-    if not section:
-        return ""
-
     accordion_block = None
-    for block in section.get("blocks", []):
-        if block.get("type") == "accordion":
-            accordion_block = block
-            break
-
-    if not accordion_block:
-        return ""
+    if section:
+        for block in section.get("blocks", []):
+            if block.get("type") == "accordion":
+                accordion_block = block
+                break
 
     # Terrain-specific tire + setup recommendations (Task 5)
     tire_html = build_tire_recommendation(raw, rd)
@@ -1844,17 +1846,19 @@ def build_pk_equipment(guide_sections: dict, raw: dict, rd: dict) -> str:
         raw.get("climate", {}), raw.get("weather")
     )
 
+    if not accordion_block and not tire_html and not climate_html:
+        return ""
+
+    accordion_html = render_accordion(accordion_block) if accordion_block else ""
+
     return f'''<section class="rl-pk-section">
     <div class="rl-pk-section-header">
       <span class="rl-pk-section-num">04</span>
       <h2>Equipment &amp; Packing Checklist</h2>
     </div>
     {tire_html}
-    <div class="rl-guide-callout" style="margin:16px 0;padding:12px 16px;border-left:3px solid var(--rl-color-signal-red)">
-      <p style="margin:0;font-size:14px"><strong>{_tire_crosslink_text(rd)}</strong> <a href="/race/{esc(rd['slug'])}/tires/" style="color:var(--rl-color-signal-red)">See full analysis &rarr;</a></p>
-    </div>
     {climate_html}
-    {render_accordion(accordion_block)}
+    {accordion_html}
   </section>'''
 
 
@@ -2070,7 +2074,7 @@ def build_pk_footer_cta(rd: dict) -> str:
          specifically for {name} — structured workouts, nutrition protocols, and race-day
          strategy — get a custom training plan.</p>
       <div class="rl-pk-footer-buttons">
-        <a href="{esc(TRAINING_PLANS_URL)}" class="rl-pk-btn rl-pk-btn--primary">{PLAN_CTA_LABEL}</a>
+        <a href="{esc(TRAINING_PLANS_URL)}?race={slug}" class="rl-pk-btn rl-pk-btn--primary">{PLAN_CTA_LABEL}</a>
         <a href="{esc(COACHING_URL)}" class="rl-pk-btn rl-pk-btn--secondary">1:1 COACHING</a>
       </div>
       <p class="rl-pk-footer-back">

@@ -1115,16 +1115,20 @@ class TestLinkify:
         assert 'href="/race/mid-south/"' in result
 
     def test_aliases_work(self):
-        result = linkify_alternatives("Try Unbound for a bigger field.", [])
-        assert 'href="/race/unbound-200/"' in result
+        result = linkify_alternatives("Try Maratona for an Alpine epic.", [])
+        assert 'href="/race/maratona-dles-dolomites/"' in result
 
-    def test_bwr_alias(self):
-        result = linkify_alternatives("Try BWR for California gravel.", [])
-        assert 'href="/race/bwr-california/"' in result
+    def test_pbp_alias(self):
+        result = linkify_alternatives("Try PBP for a 1,200km brevet.", [])
+        assert 'href="/race/paris-brest-paris/"' in result
 
-    def test_big_sugar_alias(self):
-        result = linkify_alternatives("Try Big Sugar in the fall.", [])
-        assert 'href="/race/big-sugar/"' in result
+    def test_marmotte_alias(self):
+        result = linkify_alternatives("Try Marmotte in July.", [])
+        assert 'href="/race/la-marmotte/"' in result
+
+    def test_no_gravel_god_aliases(self):
+        result = linkify_alternatives("Try Unbound, BWR, Big Sugar, or Leadville.", [])
+        assert "<a " not in result
 
     def test_empty_text(self):
         assert linkify_alternatives("", []) == ""

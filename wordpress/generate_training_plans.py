@@ -21,6 +21,7 @@ from pathlib import Path
 
 from generate_neo_brutalist import (
     SITE_BASE_URL,
+    _safe_json_for_script,
     get_page_css,
     build_inline_js,
     write_shared_assets,
@@ -101,7 +102,7 @@ DELIVERABLES = [
     (
         "03",
         "Heat &amp; Altitude Training Protocols",
-        "Racing at 6,700ft? In Kansas in June? The plan includes acclimatization "
+        "Climbing to 12,000ft in Colorado or racing alpine passes in July heat? The plan includes acclimatization "
         "protocols calibrated to your race conditions. Heat adaptation timelines. "
         "Altitude adjustment strategies. The stuff that separates finishing from "
         "finishing well.",
@@ -1136,7 +1137,7 @@ def build_training_css() -> str:
 
 def build_training_js() -> str:
     # Serialize quotes as JSON for safe embedding
-    quotes_json = json.dumps(REALITY_CHECKS)
+    quotes_json = _safe_json_for_script(REALITY_CHECKS)
     return f'''<script>
 (function(){{
   /* GA4 analytics helper */

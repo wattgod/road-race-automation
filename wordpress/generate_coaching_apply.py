@@ -28,6 +28,7 @@ from pathlib import Path
 
 from generate_neo_brutalist import (
     SITE_BASE_URL,
+    _safe_json_for_script,
     get_page_css,
     build_inline_js,
     write_shared_assets,
@@ -911,7 +912,7 @@ def build_jsonld() -> str:
             ],
         },
     }
-    return f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>'
+    return f'<script type="application/ld+json">{_safe_json_for_script(data, separators=(",", ":"))}</script>'
 
 
 # ── CSS ────────────────────────────────────────────────────────

@@ -15,6 +15,9 @@ on:
   #   - cron: '0 2 * * 1'   # Mondays 02:00 UTC — re-enable after verifying scripts
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   find-races:
     runs-on: ubuntu-latest

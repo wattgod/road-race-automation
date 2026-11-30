@@ -19,6 +19,7 @@ from pathlib import Path
 
 from brand_tokens import COLORS, get_ga4_head_snippet
 from cookie_consent import get_consent_banner_html
+from generate_neo_brutalist import _safe_json_for_script
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = PROJECT_ROOT / "wordpress" / "output"
@@ -98,7 +99,7 @@ def generate_blog_index_page(output_dir=None):
         except (json.JSONDecodeError, KeyError):
             pass
 
-    jsonld = json.dumps({
+    jsonld = _safe_json_for_script({
         "@context": "https://schema.org",
         "@type": "CollectionPage",
         "name": "Roadie Labs Blog",
