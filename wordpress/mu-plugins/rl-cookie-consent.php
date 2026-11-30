@@ -91,6 +91,19 @@ function rl_cookie_consent_banner() {
 </div>
 <script>
 (function(){
+  if(!window.__rlGaDelegated&&document.addEventListener){
+    window.__rlGaDelegated=true;
+    document.addEventListener('click',function(e){
+      var el=e.target&&e.target.closest?e.target.closest('[data-ga]'):null;
+      if(!el||typeof gtag!=='function')return;
+      var ev=el.getAttribute('data-ga');
+      if(!ev)return;
+      var params={event_label:el.getAttribute('data-ga-label')||''};
+      var href=el.getAttribute('href');
+      if(href)params.link_url=href;
+      gtag('event',ev,params);
+    });
+  }
   var b=document.getElementById('rl-consent-banner');
   var p=document.getElementById('rl-privacy-choices');
   if(!b)return;

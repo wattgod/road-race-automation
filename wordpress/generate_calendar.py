@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from brand_tokens import COLORS, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
+from endure_offer import endure_signup_url
 from newsletter_signup import NEWSLETTER_TEXT, NEWSLETTER_TITLE, newsletter_css, newsletter_form_html
 from shared_header import get_site_header_css, get_site_header_html
 from cookie_consent import get_consent_banner_html
@@ -387,6 +388,53 @@ body {{ margin: 0; background: var(--rl-color-cool-white); }}
 .rl-cal-card-stats {{ font-size: 10px; color: var(--rl-color-secondary-blue); }}
 .rl-cal-card[data-hidden="true"] {{ display: none; }}
 
+/* Endure CTA band */
+.rl-cal-endure-cta {{
+  background: var(--rl-color-paper);
+  color: var(--rl-color-ink);
+  padding: 32px;
+  margin: 32px -24px 0;
+  text-align: center;
+  border-top: 2px solid var(--rl-color-ink);
+  border-bottom: 2px solid var(--rl-color-ink);
+}}
+.rl-cal-endure-cta h2 {{
+  font-family: var(--rl-font-editorial);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--rl-color-ink);
+  margin: 0 0 10px;
+}}
+.rl-cal-endure-cta p {{
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rl-color-graphite);
+  max-width: 560px;
+  margin: 0 auto 14px;
+}}
+.rl-cal-endure-btn {{
+  display: inline-block;
+  padding: 12px 28px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 2px solid var(--rl-color-offer);
+  color: var(--rl-color-white);
+  background: var(--rl-color-offer);
+  transition: background 0.2s, border-color 0.2s;
+}}
+.rl-cal-endure-btn:hover {{
+  background: var(--rl-color-offer-dark);
+  border-color: var(--rl-color-offer-dark);
+}}
+.rl-cal-endure-terms {{
+  font-size: 11px;
+  color: var(--rl-color-graphite);
+  margin: 10px auto 0;
+}}
+
 /* CTA */
 .rl-cal-cta {{
   background: var(--rl-color-dark-navy);
@@ -418,7 +466,7 @@ body {{ margin: 0; background: var(--rl-color-cool-white); }}
   .rl-cal-page {{ padding: 0 12px; }}
   .rl-cal-hero {{ padding: 24px 12px; margin: 0 -12px; }}
   .rl-cal-hero h1 {{ font-size: 22px; }}
-  .rl-cal-cta {{ margin: 32px -12px; padding: 24px 16px; }}
+  .rl-cal-cta, .rl-cal-endure-cta {{ margin: 32px -12px; padding: 24px 16px; }}
 }}
   </style>
   {get_ga4_head_snippet()}
@@ -454,6 +502,13 @@ body {{ margin: 0; background: var(--rl-color-cool-white); }}
   {undated_note}
 
   {months_html}
+
+  <section class="rl-cal-endure-cta">
+    <h2>Pick a {year} Target. Build the Block in Endure.</h2>
+    <p>Structured road training built around your race date, elevation profile, and weekly hours.</p>
+    <a href="{esc(endure_signup_url(medium='calendar', content=f'calendar-{year}'))}" class="rl-cal-endure-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-label="calendar_{year}">Train in Endure &mdash; 14 Days Free &rarr;</a>
+    <p class="rl-cal-endure-terms">$24/month after 14 days free. Card required. Cancel online before your trial ends to avoid a charge.</p>
+  </section>
 
   <section class="rl-cal-cta">
     <h2>{esc(NEWSLETTER_TITLE)}</h2>

@@ -39,6 +39,7 @@ from generate_neo_brutalist import (
     load_race_data,
 )
 from plan_offer import CTA_LABEL as PLAN_CTA_LABEL
+from endure_offer import ENDURE_RACE_CTA, endure_plan_url, endure_signup_url
 from generate_neo_brutalist import esc  # HTML escape helper
 
 from brand_tokens import (
@@ -2064,18 +2065,22 @@ def build_pk_recovery(guide_sections: dict) -> str:
 
 
 def build_pk_footer_cta(rd: dict) -> str:
-    """Build footer CTA linking to training plans and newsletter."""
+    """Build footer CTA linking to Endure Labs (primary) and 1:1 coaching."""
     name = esc(rd["name"])
     slug = esc(rd["slug"])
+    endure_href = (
+        endure_plan_url(rd, medium="prep-kit")
+        or endure_signup_url(medium="prep-kit", content=rd.get("slug") or None)
+    )
     return f'''<footer class="rl-pk-footer">
     <div class="rl-pk-footer-inner">
       <h3>Ready to Race {name}?</h3>
-      <p>This free prep kit covers the essentials. For a fully personalized plan built
-         specifically for {name} — structured workouts, nutrition protocols, and race-day
-         strategy — get a custom training plan.</p>
+      <p>This free prep kit covers the essentials. Train for {name} in Endure with
+         structured workouts, fueling targets, and course-matched pacing &mdash;
+         $24/month, 14 days free.</p>
       <div class="rl-pk-footer-buttons">
-        <a href="{esc(TRAINING_PLANS_URL)}?race={slug}" class="rl-pk-btn rl-pk-btn--primary">{PLAN_CTA_LABEL}</a>
-        <a href="{esc(COACHING_URL)}" class="rl-pk-btn rl-pk-btn--secondary">1:1 COACHING</a>
+        <a href="{esc(endure_href)}" class="rl-pk-btn rl-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-label="prep_kit_{slug}">{esc(ENDURE_RACE_CTA.upper())}</a>
+        <a href="{esc(COACHING_URL)}" class="rl-pk-btn rl-pk-btn--secondary" data-cta="coaching" data-ga="coaching_cta_click" data-ga-label="prep_kit_{slug}">1:1 COACHING</a>
       </div>
       <p class="rl-pk-footer-back">
         <a href="/race/{slug}/">Back to {name} Race Profile</a>

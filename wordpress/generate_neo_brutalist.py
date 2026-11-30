@@ -51,7 +51,7 @@ from plan_offer import (
     plan_quote_js,
 )
 from shared_footer import get_mega_footer_css, get_mega_footer_html
-from endure_offer import ENDURE_PLAN_COPY, endure_plan_url
+from endure_offer import ENDURE_PLAN_COPY, ENDURE_RACE_CTA, endure_plan_url, endure_signup_url
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 
 # ── Constants ──────────────────────────────────────────────────
@@ -924,6 +924,8 @@ def normalize_race_data(data: dict) -> dict:
         # public while blocking race-specific plan commerce until the next
         # edition is sufficiently sourced.
         'training_plan_clearance': race.get('training_plan_clearance') or {},
+        'catalog_flags': race.get('catalog_flags') or {},
+        'discipline': race.get('discipline') or '',
         # Rare in the data today (most profiles have no research_metadata) —
         # the goal card's freshness line (build_goal_card) reads this and
         # never invents a date when it's absent.
@@ -1288,14 +1290,14 @@ def build_accordion_html(dims: list, explanations: dict, idx_offset: int = 0) ->
     return '<div class="rl-accordion">\n' + '\n'.join(items) + '\n</div>'
 
 
-def build_sticky_cta(race_name: str, slug: str = "") -> str:
-    """Build sticky bottom CTA bar HTML."""
-    plan_href = f"{TRAINING_PLANS_URL}?race={esc(slug)}" if slug else esc(TRAINING_PLANS_URL)
+def build_sticky_cta(race_name: str, slug: str = "", endure_href: Optional[str] = None) -> str:
+    """Build lightweight sticky bottom CTA bar HTML pointing to Endure."""
+    cta_href = endure_href or endure_signup_url(medium="sticky-bar", content=slug or None)
     return f'''<div class="rl-sticky-cta" id="rl-sticky-cta">
   <div class="rl-sticky-cta-inner">
     <span class="rl-sticky-cta-name">{esc(race_name)}</span>
     <div style="display:flex;align-items:center;gap:12px">
-      <a href="{plan_href}" class="rl-btn" id="rl-sticky-cta-link"><span id="rl-sticky-cta-text">{PLAN_CTA_LABEL}</span></a>
+      <a href="{esc(cta_href)}" class="rl-btn" id="rl-sticky-cta-link" data-cta="endure_plan" data-endure-plan><span id="rl-sticky-cta-text">{esc(ENDURE_RACE_CTA.upper())}</span></a>
       <button type="button" class="rl-sticky-dismiss" aria-label="Dismiss">&times;</button>
     </div>
   </div>
@@ -1505,14 +1507,16 @@ if ('IntersectionObserver' in window) {
   });
   try { if (sessionStorage.getItem('rl-cta-dismissed')) { if (stickyCta) stickyCta.style.display = 'none'; stickyCta = null; } } catch(e) {}
   var hero = document.querySelector('.rl-hero');
+  var offerEl = document.querySelector('.rl-offer');
   var training = document.getElementById('training');
 
   var heroVisible = true;
+  var offerVisible = false;
   var trainingVisible = false;
 
   function updateSticky() {
     if (!stickyCta) return;
-    if (!heroVisible && !trainingVisible) {
+    if (!heroVisible && !offerVisible && !trainingVisible) {
       stickyCta.classList.add('is-visible');
     } else {
       stickyCta.classList.remove('is-visible');
@@ -1524,6 +1528,12 @@ if ('IntersectionObserver' in window) {
       heroVisible = entries[0].isIntersecting;
       updateSticky();
     }).observe(hero);
+  }
+  if (offerEl) {
+    new IntersectionObserver(function(entries) {
+      offerVisible = entries[0].isIntersecting;
+      updateSticky();
+    }).observe(offerEl);
   }
   if (training) {
     new IntersectionObserver(function(entries) {
@@ -1806,16 +1816,33 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
     link.addEventListener('click', function() {
       var text = this.textContent.trim().replace(/\s+/g, ' ');
       var href = this.getAttribute('href') || '';
+      var rawCta = (this.getAttribute('data-cta') || '').trim();
       var cta_type = 'other';
-      var T = text.toUpperCase();
-      if (T.indexOf('BUILD MY') !== -1) cta_type = 'build_plan';
-      else if (T.indexOf('PREP KIT') !== -1) cta_type = 'prep_kit';
-      else if (T.indexOf('COACHING') !== -1 || T.indexOf('APPLY FOR') !== -1) cta_type = 'coaching';
-      var section = this.closest('.rl-section, .rl-sticky-cta');
-      var section_id = section ? (section.id || section.className.split(' ')[0]) : 'unknown';
-      
-      // Fire specific coaching event for coaching CTAs
-      if (cta_type === 'coaching') {
+      if (rawCta === 'endure_plan') {
+        cta_type = 'endure_plan';
+      } else if (rawCta === 'custom_plan' || rawCta === 'approved_custom_plan' || rawCta === 'prep_strip_build') {
+        cta_type = 'custom_plan';
+      } else if (rawCta === 'prep_kit' || rawCta === 'prep_strip_kit' || this.classList.contains('rl-prep-kit-link')) {
+        cta_type = 'prep_kit';
+      } else if (rawCta === 'coaching' || rawCta === 'approved_coaching' || rawCta === 'coaching_apply') {
+        cta_type = 'coaching';
+      } else if (rawCta) {
+        cta_type = rawCta;
+      }
+      var section = this.closest('[data-measure-section], .rl-section, .rl-sticky-cta, .rl-approved-section');
+      var section_id = section
+        ? (section.getAttribute('data-measure-section') || section.id || section.className.split(' ')[0])
+        : 'unknown';
+
+      // Fire specific conversion events for primary funnel CTAs
+      if (cta_type === 'endure_plan') {
+        gtag('event', 'endure_plan_click', {
+          cta_text: text.substring(0, 50),
+          cta_section: section_id,
+          cta_href: href,
+          race_slug: raceSlug
+        });
+      } else if (cta_type === 'coaching') {
         gtag('event', 'coaching_cta_click', {
           cta_text: text.substring(0, 50),
           cta_section: section_id,
@@ -1823,7 +1850,7 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
           race_slug: raceSlug
         });
       }
-      
+
       // Also fire generic cta_click for all CTAs
       gtag('event', 'cta_click', {
         cta_type: cta_type,
@@ -2296,13 +2323,14 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
       cfgCta.removeAttribute('aria-hidden');
     }
 
-    // Update sticky CTA
+    // Update sticky CTA (only when not Endure-primary)
     var stickyText = document.getElementById('rl-sticky-cta-text');
     var stickyLink = document.getElementById('rl-sticky-cta-link');
-    if (stickyText) {
+    var stickyIsEndure = stickyLink && stickyLink.getAttribute('data-cta') === 'endure_plan';
+    if (stickyText && !stickyIsEndure) {
       stickyText.textContent = weeks + '-WEEK PLAN \u2014 ''' + PLAN_PRICE_LINE_UPPER + r'''';
     }
-    if (stickyLink) {
+    if (stickyLink && !stickyIsEndure) {
       stickyLink.href = '/questionnaire/?race=' + encodeURIComponent(rd.slug) +
         '&level=' + encodeURIComponent(level) +
         '&hours=' + encodeURIComponent(hours) +
@@ -2338,8 +2366,11 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
           var cfgC = document.getElementById('rl-cfg-cta');
           if (defCta) { defCta.style.display = ''; defCta.removeAttribute('aria-hidden'); }
           if (cfgC) { cfgC.style.display = 'none'; cfgC.setAttribute('aria-hidden', 'true'); }
+          var stickyL = document.getElementById('rl-sticky-cta-link');
           var stickyT = document.getElementById('rl-sticky-cta-text');
-          if (stickyT) stickyT.textContent = 'BUILD MY PLAN \u2014 ''' + PLAN_PRICE_LINE_UPPER + r'''';
+          if (stickyT && !(stickyL && stickyL.getAttribute('data-cta') === 'endure_plan')) {
+            stickyT.textContent = 'BUILD MY PLAN \u2014 ''' + PLAN_PRICE_LINE_UPPER + r'''';
+          }
           previewActive = false;
           btn.textContent = 'UPDATE PREVIEW';
         }
@@ -3791,19 +3822,38 @@ def build_goal_card(rd: dict) -> str:
 
 
 def build_custom_plan_offer(rd: dict) -> str:
-    """Build the approved custom-plan offer in Roadie Labs brand language."""
+    """Build the race-page primary training offer.
+
+    Eligible upcoming road races promote Endure Labs as the single primary
+    self-serve CTA (clean 2-rung ladder: Endure Labs + 1:1 Coaching).
+    Races without a confirmed upcoming Endure handoff fall back to the
+    custom-plan offer.
+    """
     race_name = rd['name']
+    endure_href = endure_plan_url(rd, medium="race-page")
+    if endure_href:
+        copy = (
+            f"A training plan for {race_name}—shaped to your fitness, the course's "
+            "road demands, and the hours you have in Endure."
+        )
+        return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
+  <div class="rl-approved-inner">
+    <span class="rl-approved-kicker">Endure Labs</span>
+    <h2>Train for {esc(race_name)}</h2>
+    <p>{esc(copy)}</p>
+  </div>
+  <div class="rl-approved-inner rl-offer-action">
+    <a class="rl-plan-cta" href="{esc(endure_href)}" data-cta="endure_plan" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
+    <span class="rl-offer-price">$24/MONTH &middot; 14 DAYS FREE</span>
+    <span class="rl-offer-terms">14 days free. Card required. Cancel online before your trial ends to avoid a charge.</span>
+  </div>
+</section>'''
+
     copy = (
         f"A training plan for {race_name}—shaped to your fitness, the course's "
         "road demands, and the hours you have."
     )
     href = f"{TRAINING_PLANS_URL}?race={rd['slug']}"
-    endure_href = endure_plan_url(rd)
-    endure_link = (
-        f'\n    <a class="rl-endure-link" href="{esc(endure_href)}" '
-        f'data-cta="endure_plan" data-endure-plan>{esc(ENDURE_PLAN_COPY)}</a>'
-        if endure_href else ''
-    )
     # Rate only: no total, payment count or per-race sum (Matti, 2026-11-17).
     return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
   <div class="rl-approved-inner">
@@ -3812,9 +3862,9 @@ def build_custom_plan_offer(rd: dict) -> str:
     <p>{esc(copy)}</p>
   </div>
   <div class="rl-approved-inner rl-offer-action">
-    <a class="rl-plan-cta" href="{esc(href)}" data-cta="approved_custom_plan">START MY CUSTOM PLAN &rarr;</a>
+    <a class="rl-plan-cta" href="{esc(href)}" data-cta="custom_plan">START MY CUSTOM PLAN &rarr;</a>
     <span class="rl-offer-price">{PLAN_PRICE_LINE_UPPER}</span>
-    <span class="rl-offer-terms">One 4-week block at a time. Ends after race week.</span>{endure_link}
+    <span class="rl-offer-terms">One 4-week block at a time. Ends after race week.</span>
   </div>
 </section>'''
 
@@ -6477,7 +6527,7 @@ def get_page_css() -> str:
 .rl-sticky-cta-inner {{ max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }}
 .rl-sticky-cta-name {{ font-family: var(--rl-font-data); font-size: 13px; font-weight: 700; color: var(--rl-color-white); text-transform: uppercase; letter-spacing: 1px; }}
 .rl-sticky-cta .rl-btn {{ font-family: var(--rl-font-data); background: var(--rl-color-signal-red); color: var(--rl-color-white); border: var(--rl-border-width-subtle) solid var(--rl-color-signal-red); padding: var(--rl-spacing-xs) 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: var(--rl-letter-spacing-wider); text-decoration: none; cursor: pointer; }}
-.rl-sticky-cta .rl-btn:hover {{ background: #14695F; border-color: #14695F; }}
+.rl-sticky-cta .rl-btn:hover {{ background: var(--rl-color-offer-dark); border-color: var(--rl-color-offer-dark); }}
 
 /* Not-running status notice (defunct/cancelled races). */
 .rl-status-notice {{ border: 2px solid var(--rl-color-dark-navy); padding: 14px 18px; margin: 20px auto; max-width: 1200px; display: flex; align-items: baseline; gap: 14px; background: var(--rl-color-cool-white); }}
@@ -7093,6 +7143,8 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
     commerce_blocked = not_running or plan_source_blocked
     status_notice = build_status_notice(rd)
     custom_plan = '' if commerce_blocked else build_custom_plan_offer(rd)
+    endure_sticky_href = None if commerce_blocked else endure_plan_url(rd, medium="sticky-bar")
+    sticky_cta = build_sticky_cta(rd['name'], rd['slug'], endure_href=endure_sticky_href) if endure_sticky_href else ''
     goal_card = '' if commerce_blocked else build_goal_card(rd)
     coaching = build_coaching_footnote(rd)
     training = build_training_intelligence(rd)
@@ -7223,6 +7275,7 @@ def generate_page(rd: dict, race_index: list = None, external_assets: dict = Non
   {footer}
 </div>
 
+{sticky_cta}
 <button class="rl-back-to-top" id="rl-back-to-top" aria-label="Back to top">&uarr;</button>
 {inline_js}
 

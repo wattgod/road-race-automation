@@ -1524,6 +1524,7 @@ def build_homepage_js() -> str:
 'use strict';
 
 // GA4 event tracking
+window.__rlGaDelegated = true;
 document.querySelectorAll('[data-ga]').forEach(function(el) {
   el.addEventListener('click', function() {
     var event_name = el.getAttribute('data-ga');

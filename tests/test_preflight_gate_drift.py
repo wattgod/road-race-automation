@@ -36,7 +36,7 @@ def test_race_runtime_is_valid_javascript_and_status_css_is_not_embedded():
 
 def test_insights_page_renders_the_canonical_race_runtime():
     page = generate_insights_page()
-    assert "var section = this.closest('.rl-section, .rl-sticky-cta');" in page
+    assert "var section = this.closest('[data-measure-section], .rl-section, .rl-sticky-cta, .rl-approved-section');" in page
     assert "gtag('event', 'cta_click'" in page
 
 

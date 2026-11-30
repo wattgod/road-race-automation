@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from brand_tokens import COLORS, TIER_NAMES, get_font_face_css, get_ga4_head_snippet, get_tokens_css
+from endure_offer import endure_signup_url
 from shared_header import get_site_header_css, get_site_header_html
 from cookie_consent import get_consent_banner_html
 
@@ -422,6 +423,53 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   letter-spacing: 0.5px;
 }}
 
+/* Endure CTA band */
+.rl-hub-cta {{
+  background: var(--rl-color-paper);
+  color: var(--rl-color-ink);
+  padding: 32px;
+  margin: 32px -24px 0;
+  text-align: center;
+  border-top: 2px solid var(--rl-color-ink);
+  border-bottom: 2px solid var(--rl-color-ink);
+}}
+.rl-hub-cta h2 {{
+  font-family: var(--rl-font-editorial);
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--rl-color-ink);
+}}
+.rl-hub-cta p {{
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--rl-color-graphite);
+  max-width: 560px;
+  margin: 0 auto 14px;
+}}
+.rl-hub-cta-btn {{
+  display: inline-block;
+  padding: 12px 28px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 2px solid var(--rl-color-offer);
+  color: var(--rl-color-white);
+  background: var(--rl-color-offer);
+  transition: background 0.2s, border-color 0.2s;
+}}
+.rl-hub-cta-btn:hover {{
+  background: var(--rl-color-offer-dark);
+  border-color: var(--rl-color-offer-dark);
+}}
+.rl-hub-cta-terms {{
+  font-size: 11px;
+  color: var(--rl-color-graphite);
+  margin: 10px auto 0;
+}}
+
 /* Footer */
 .rl-hub-footer {{
   padding: 24px 0;
@@ -454,6 +502,7 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   .rl-hub-card-score {{ min-width: 48px; font-size: 18px; }}
   .rl-hub-card-body {{ padding: 10px 12px; }}
   .rl-hub-card-name {{ font-size: 14px; }}
+  .rl-hub-cta {{ margin: 32px -12px 0; padding: 24px 16px; }}
 }}
   </style>
   {get_ga4_head_snippet()}
@@ -483,6 +532,13 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   <div class="rl-hub-grid">
     {cards}
   </div>
+
+  <section class="rl-hub-cta">
+    <h2>Train for a Tier {tier} Race in Endure</h2>
+    <p>Pick your target event and build structured road training around your race date, climbing profile, and weekly hours.</p>
+    <a href="{esc(endure_signup_url(medium='tier-hub', content=meta['slug']))}" class="rl-hub-cta-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-label="tier_hub_{esc(meta['slug'])}">Start 14-Day Free Trial &rarr;</a>
+    <p class="rl-hub-cta-terms">$24/month after 14 days free. Card required. Cancel online before your trial ends to avoid a charge.</p>
+  </section>
 
   <footer class="rl-hub-footer">
     <a href="/">Roadie Labs</a> &middot; {n_races(len(all_races))} rated &middot;
