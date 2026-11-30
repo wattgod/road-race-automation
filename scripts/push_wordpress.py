@@ -1826,8 +1826,9 @@ def _retire_dirs(host, user, port, remote_base, pick, label) -> bool:
             ssh_base + [f"ls -1 {_quote_remote_path(remote_base)}"],
             check=True, capture_output=True, text=True, timeout=30,
         ).stdout.split()
+        site_root = remote_base.removesuffix("/race")
         htaccess = subprocess.run(
-            ssh_base + [f"cat {_quote_remote_path(f'{REMOTE_BASE}/.htaccess')}"],
+            ssh_base + [f"cat {_quote_remote_path(f'{site_root}/.htaccess')}"],
             check=True, capture_output=True, text=True, timeout=30,
         ).stdout
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
