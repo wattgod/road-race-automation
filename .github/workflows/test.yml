@@ -5,6 +5,11 @@ on:
     paths:
       - 'scripts/**'
       - 'tests/**'
+      - 'wordpress/**'
+      - 'race-data/**'
+      - 'web/**'
+      - 'config/**'
+      - 'data/**'
   pull_request:
   workflow_dispatch:
 
@@ -55,5 +60,6 @@ jobs:
 
       - name: Check citation quality
         run: |
+          set -o pipefail
           python scripts/audit_citation_quality.py 2>&1 | tail -20
 

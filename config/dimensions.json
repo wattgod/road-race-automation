@@ -43,11 +43,11 @@
       "label": "Road Surface",
       "category": "course",
       "rubric": {
-        "1": "Fresh tarmac throughout, well-maintained",
-        "2": "Good asphalt with minor rough patches",
-        "3": "Mix of good and fair surfaces, some patching",
-        "4": "Rough surfaces, cobblestones sections, patched roads",
-        "5": "Significant cobbles, strade bianche, deteriorated surfaces"
+        "1": "Smooth tarmac throughout, minimal surface demand",
+        "2": "Good asphalt with minor rough patches or chip-seal",
+        "3": "Mixed asphalt quality, patched roads, or brief rough sectors",
+        "4": "Challenging surfaces: cobbled sectors, broken tarmac, or mixed gravel",
+        "5": "Signature rough terrain: major cobbles, strade bianche, or extensive unpaved sectors"
       }
     },
     {
@@ -79,11 +79,11 @@
       "label": "Logistics",
       "category": "course",
       "rubric": {
-        "1": "City center start, airport <30min, ample lodging and transport",
-        "2": "Major town, airport 30-60min, good lodging options",
+        "1": "Remote mountain village, airport 3hr+, very limited lodging",
+        "2": "Small town, airport 2-3hr, lodging books up early",
         "3": "Regional town, airport 1-2hr, adequate but limited lodging",
-        "4": "Small town, airport 2-3hr, lodging books up early",
-        "5": "Remote mountain village, airport 3hr+, very limited lodging"
+        "4": "Major town, airport 30-60min, good lodging options",
+        "5": "City center start, airport <30min, ample lodging and transport"
       }
     },
     {
@@ -163,11 +163,11 @@
       "label": "Total Cost",
       "category": "editorial",
       "rubric": {
-        "1": "Budget-friendly: <$300 all-in (drive-up, reasonable entry)",
-        "2": "Moderate: $300-500 total",
+        "1": "Premium destination: $2,000+ total cost",
+        "2": "Expensive: $1,000-2,000 (flights + hotels + entry)",
         "3": "Standard: $500-1,000 (includes entry, lodging, some travel)",
-        "4": "Expensive: $1,000-2,000 (flights + hotels + entry)",
-        "5": "Premium destination: $2,000+ total cost"
+        "4": "Moderate: $300-500 total",
+        "5": "Budget-friendly: <$300 all-in (drive-up, reasonable entry)"
       }
     }
   ],

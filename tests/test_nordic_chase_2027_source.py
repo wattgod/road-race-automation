@@ -48,8 +48,8 @@ RACES = {
         "distance_km": 726,
         "elevation_m": 5200,
         "window": "2027 event window: June 18-24",
-        "score": 60,
-        "tier": 2,
+        "score": 57,
+        "tier": 3,
         "official_page": "https://nordicchase.com/cph-osl-road",
     },
 }

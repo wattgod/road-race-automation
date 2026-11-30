@@ -322,49 +322,55 @@ class TestMuPlugin:
 # ── Standalone Race Page Tests ──────────────────────────────────────
 
 class TestStandaloneRacePages:
-    """Standalone race pages must have unique descriptions, not template filler."""
+    """Flagship Roadie Labs race pages must have unique, non-generic meta descriptions."""
 
-    STANDALONE_SLUGS = {
-        "barry-roubaix", "sbt-grvl", "belgian-waffle-ride",
-        "mid-south", "unbound-200", "unbound-200-2", "crusher-in-the-tushar",
-    }
+    FLAGSHIP_SLUGS = (
+        "maratona-dles-dolomites",
+        "letape-du-tour",
+        "paris-roubaix-challenge",
+        "strade-bianche-gran-fondo",
+        "cape-town-cycle-tour",
+        "triple-bypass",
+        "paris-brest-paris",
+    )
 
-    def test_standalone_pages_are_manual(self, entries):
-        """Standalone race pages should be manual entries, not template-generated."""
-        for e in entries:
-            if e["slug"] in self.STANDALONE_SLUGS:
-                assert e.get("source") == "manual", \
-                    f"wp_id={e['wp_id']} ({e['slug']}): standalone race page should be " \
-                    f"manual entry, not source={e.get('source')}"
+    def _render_meta(self, slug: str) -> tuple[str, str]:
+        import html as html_mod
+        import sys
+        sys.path.insert(0, str(PROJECT_ROOT / "wordpress"))
+        from generate_neo_brutalist import generate_page, normalize_race_data
 
-    def test_standalone_pages_not_generic(self, entries):
-        """Standalone pages must not use generic filler phrases."""
+        race_path = RACE_DATA_DIR / f"{slug}.json"
+        assert race_path.exists(), f"Missing race profile: {race_path}"
+        raw = json.loads(race_path.read_text(encoding="utf-8"))
+        page_html = generate_page(normalize_race_data(raw), [])
+        desc_match = re.search(r'<meta\s+name="description"\s+content="([^"]+)"', page_html)
+        title_match = re.search(r"<title>([^<]+)</title>", page_html)
+        assert desc_match, f"{slug}: missing <meta name='description'>"
+        assert title_match, f"{slug}: missing <title>"
+        return html_mod.unescape(title_match.group(1)), html_mod.unescape(desc_match.group(1))
+
+    def test_flagship_pages_have_valid_unique_descriptions(self):
+        """Generated static HTML meta descriptions for flagship Roadie Labs races are valid and unique."""
+        seen = {}
+        for slug in self.FLAGSHIP_SLUGS:
+            title, desc = self._render_meta(slug)
+            assert 50 <= len(desc) <= 170, f"{slug}: meta description length {len(desc)}: {desc!r}"
+            assert "Roadie Labs" in title, f"{slug}: title missing Roadie Labs: {title!r}"
+            assert "Gravel God" not in desc, f"{slug}: Gravel God leaked into meta description"
+            assert desc not in seen, f"{slug} duplicates description of {seen[desc]}"
+            seen[desc] = slug
+
+    def test_flagship_pages_not_generic(self):
+        """Flagship race pages must not use generic template filler phrases."""
         filler_phrases = [
             "Training plans, race strategy, and course intel",
             "Training plans and race strategy",
         ]
-        for e in entries:
-            if e["slug"] in self.STANDALONE_SLUGS:
-                for filler in filler_phrases:
-                    assert filler not in e["description"], \
-                        f"wp_id={e['wp_id']} ({e['slug']}): uses generic filler '{filler}'"
-
-    def test_standalone_vs_guide_descriptions_differ(self, entries):
-        """Standalone race page descriptions must differ from their race-guide counterparts."""
-        # Map standalone slugs to their guide slugs
-        guide_map = {
-            "barry-roubaix": "barry-roubaix-race-guide",
-            "sbt-grvl": "sbt-grvl-race-guide",
-            "belgian-waffle-ride": "belgian-waffle-ride-race-guide",
-            "mid-south": "mid-south-race-guide",
-            "unbound-200": "unbound-200-race-guide",
-            "crusher-in-the-tushar": "crusher-tushar-race-guide",
-        }
-        descs_by_slug = {e["slug"]: e["description"] for e in entries}
-        for standalone, guide in guide_map.items():
-            if standalone in descs_by_slug and guide in descs_by_slug:
-                assert descs_by_slug[standalone] != descs_by_slug[guide], \
-                    f"Standalone '{standalone}' has same description as guide '{guide}'"
+        for slug in self.FLAGSHIP_SLUGS:
+            _title, desc = self._render_meta(slug)
+            for filler in filler_phrases:
+                assert filler not in desc, f"{slug}: uses generic filler '{filler}'"
 
 
 # ── Generator Script Tests ───────────────────────────────────────────

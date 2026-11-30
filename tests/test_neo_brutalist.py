@@ -1656,7 +1656,9 @@ class TestNormalizeSilentFailures:
         assert rd['explanations']['logistics']['score'] == 3
         assert rd['explanations']['distance']['score'] == 4
         assert rd['explanations']['prestige']['score'] == 2
-        assert rd['explanations']['logistics']['explanation'].startswith("Logistics lands in the middle of the scale.")
+        assert rd['explanations']['logistics']['explanation'].startswith("Regional venue with moderate airport transfers and lodging options (3/5).")
+        assert "lands in the middle of the scale" not in rd['explanations']['logistics']['explanation']
+        assert rd['explanations']['logistics']['is_authored'] is False
 
     def test_field_size_none_does_not_crash(self):
         """field_size=None should not throw regex error."""

@@ -49,14 +49,16 @@
       "field_depth": 2,
       "value": 4,
       "expenses": 3,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 3,
-      "overall_score": 59,
-      "tier": 3,
-      "tier_label": "TIER 3",
+      "overall_score": 64,
+      "tier": 2,
+      "tier_label": "TIER 2",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 64. adventure dimension dropped, road_surface added. Score recalculated: 59."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 64. adventure dimension dropped, road_surface added. Score recalculated: 59.",
+      "display_tier": 2,
+      "display_tier_label": "TIER 2"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -105,7 +107,7 @@
       "bottom_line": "A real but young Eroica satellite event that hasn't yet settled into a stable annual pattern — the Cuba setting is distinctive, but confirm any current-year date, location, and organizing partner directly with L'Eroica before planning travel."
     },
     "final_verdict": {
-      "score": "59/100",
+      "score": "64/100",
       "one_liner": "An official L'Eroica vintage-cycling event in Cuba — real, but only two editions in on an irregular schedule, with no 2026 date confirmed.",
       "should_you_race": "Only if you can verify a live, current date and location directly with L'Eroica before booking travel — this has already relocated once (Caimito to Viñales) after a single edition and isn't yet a reliable annual fixture.",
       "alternatives": "Eroica Dolomiti or Eroica Hispania for a more established, annually reliable Eroica sibling event with published course/surface detail. The original L'Eroica (Tuscany) for the flagship vintage-cycling experience."

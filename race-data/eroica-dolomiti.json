@@ -74,14 +74,16 @@
       "field_depth": 2,
       "value": 4,
       "expenses": 2,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 3,
-      "overall_score": 67,
+      "overall_score": 73,
       "tier": 2,
       "tier_label": "TIER 2",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 71. adventure dimension dropped, road_surface added. Score recalculated: 67. Vitals corrections (2026-07-24 editorial wave 5) did not change the scoring basis materially — retained as-is; see catalog_flags for a taxonomy caveat on the road_surface/descent_technicality dimensions given the substantial unpaved content."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 71. adventure dimension dropped, road_surface added. Score recalculated: 67. Vitals corrections (2026-07-24 editorial wave 5) did not change the scoring basis materially — retained as-is; see catalog_flags for a taxonomy caveat on the road_surface/descent_technicality dimensions given the substantial unpaved content.",
+      "display_tier": 2,
+      "display_tier_label": "TIER 2"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -141,7 +143,7 @@
       "bottom_line": "A distinctive vintage-cycling festival through real Dolomites gravel and asphalt — but go in knowing it demands a specific bike, isn't a race, and isn't the paved sportive it's sometimes filed as."
     },
     "final_verdict": {
-      "score": "67/100",
+      "score": "73/100",
       "one_liner": "Vintage-bike heritage ride through the Dolomites — nearly half gravel, no clipless pedals allowed, no ranked finish.",
       "should_you_race": "Go for the experience and the terrain if you own or can source a compliant vintage steel bike and want a non-competitive, checkpoint-stamped ride. Skip it if you're looking for a scored, competitive road gran fondo.",
       "alternatives": "Maratona dles Dolomites (nearby, competitive, fully paved, modern equipment) for riders who want Dolomites climbing without the vintage-bike/gravel requirements."

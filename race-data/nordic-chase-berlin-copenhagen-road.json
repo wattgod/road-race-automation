@@ -59,14 +59,14 @@
       "road_surface": 2,
       "climate_risk": 3,
       "altitude": 1,
-      "logistics": 2,
+      "logistics": 4,
       "prestige": 2,
       "organization": 2,
       "scenic_experience": 3,
       "community_culture": 3,
       "field_depth": 2,
       "value": 3,
-      "expenses": 4,
+      "expenses": 2,
       "cultural_impact": 0,
       "overall_score": 54,
       "tier": 3,
@@ -87,20 +87,62 @@
       "_needs_enrichment": true
     },
     "biased_opinion_ratings": {
-      "distance": {"score": 5, "explanation": "The latest detailed organizer course is 710 km, well beyond the 200 km ultra threshold.[2]"},
-      "climbing": {"score": 4, "explanation": "The completed 2026 route carried 2,670 m, inside the 2,500-4,000 m rubric band; the 2027 GPX can supersede it.[2]"},
-      "descent_technicality": {"score": 2, "explanation": "The lowland corridor is not marketed around alpine descents; this is a conservative editorial grade pending the final GPX.[2]"},
-      "road_surface": {"score": 2, "explanation": "The organizer identifies a road edition but provides no 2027 pavement-condition inventory, so the grade stays conservative.[2]"},
-      "climate_risk": {"score": 3, "explanation": "June reduces temperature extremes, while an exposed multi-night northern route still carries wind, rain, and overnight-cold risk.[1]"},
-      "altitude": {"score": 1, "explanation": "The published route is a northern-European lowland crossing, not a high-pass event.[2]"},
-      "logistics": {"score": 2, "explanation": "Both endpoints are major transport cities, offset by point-to-point bike and luggage planning.[1]"},
-      "prestige": {"score": 2, "explanation": "It is an international route with a real results history, but still a young small-field event rather than a major institution.[1]"},
-      "organization": {"score": 2, "explanation": "GPS tracking and a race manual add structure, while the event deliberately remains open-road and self-supported.[1][3]"},
-      "scenic_experience": {"score": 3, "explanation": "The Berlin-to-Baltic-to-Copenhagen arc is varied, though the road page does not claim an iconic mountain or coastal showcase.[2]"},
-      "community_culture": {"score": 3, "explanation": "The organizer builds around shared briefings, tracking, and a small-field finish rather than mass-participation crowds.[1][3]"},
-      "field_depth": {"score": 2, "explanation": "The event publishes results but has too little history to support a national-depth claim.[2]"},
-      "value": {"score": 3, "explanation": "Tracking and event structure are useful, while the unpublished 2027 fee prevents a stronger value claim.[1]"},
-      "expenses": {"score": 4, "explanation": "Two-city travel, self-funded resupply, and overnight logistics make this an expensive European trip even before the 2027 fee is known.[1][3]"}
+      "distance": {
+        "score": 5,
+        "explanation": "The latest detailed organizer course is 710 km, well beyond the 200 km ultra threshold.[2]"
+      },
+      "climbing": {
+        "score": 4,
+        "explanation": "The completed 2026 route carried 2,670 m, inside the 2,500-4,000 m rubric band; the 2027 GPX can supersede it.[2]"
+      },
+      "descent_technicality": {
+        "score": 2,
+        "explanation": "The lowland corridor is not marketed around alpine descents; this is a conservative editorial grade pending the final GPX.[2]"
+      },
+      "road_surface": {
+        "score": 2,
+        "explanation": "The organizer identifies a road edition but provides no 2027 pavement-condition inventory, so the grade stays conservative.[2]"
+      },
+      "climate_risk": {
+        "score": 3,
+        "explanation": "June reduces temperature extremes, while an exposed multi-night northern route still carries wind, rain, and overnight-cold risk.[1]"
+      },
+      "altitude": {
+        "score": 1,
+        "explanation": "The published route is a northern-European lowland crossing, not a high-pass event.[2]"
+      },
+      "logistics": {
+        "score": 4,
+        "explanation": "Both endpoints are major transport cities, offset by point-to-point bike and luggage planning.[1]"
+      },
+      "prestige": {
+        "score": 2,
+        "explanation": "It is an international route with a real results history, but still a young small-field event rather than a major institution.[1]"
+      },
+      "organization": {
+        "score": 2,
+        "explanation": "GPS tracking and a race manual add structure, while the event deliberately remains open-road and self-supported.[1][3]"
+      },
+      "scenic_experience": {
+        "score": 3,
+        "explanation": "The Berlin-to-Baltic-to-Copenhagen arc is varied, though the road page does not claim an iconic mountain or coastal showcase.[2]"
+      },
+      "community_culture": {
+        "score": 3,
+        "explanation": "The organizer builds around shared briefings, tracking, and a small-field finish rather than mass-participation crowds.[1][3]"
+      },
+      "field_depth": {
+        "score": 2,
+        "explanation": "The event publishes results but has too little history to support a national-depth claim.[2]"
+      },
+      "value": {
+        "score": 3,
+        "explanation": "Tracking and event structure are useful, while the unpublished 2027 fee prevents a stronger value claim.[1]"
+      },
+      "expenses": {
+        "score": 2,
+        "explanation": "Two-city travel, self-funded resupply, and overnight logistics make this an expensive European trip even before the 2027 fee is known.[1][3]"
+      }
     },
     "course_description": {
       "character": "A continuous, open-road ultra linking Berlin and Copenhagen. The completed 2026 edition covered 710 kilometres with 2,670 metres of climbing; that is retained only as the latest planning reference. Riders carry their own gear, solve food and mechanical problems with public services, follow the organizer GPX, and manage the ferry and overnight hours without a private support crew.",
@@ -150,12 +192,26 @@
       "one_liner": "Four hundred forty-one road miles from Berlin to Copenhagen, where wind and sleep matter more than summit altitude.",
       "should_you_race": "Yes if you want a self-supported road ultra with simple geography and hard execution. Wait for the 2027 manual before committing a training calendar or travel booking.",
       "alternatives": "Nordic Chase Copenhagen to Oslo Road adds more climbing and a bigger destination-race feel.",
-      "alternative_slugs": ["nordic-chase-copenhagen-oslo-road"]
+      "alternative_slugs": [
+        "nordic-chase-copenhagen-oslo-road"
+      ]
     },
     "citations": [
-      {"url": "https://nordicchase.com/", "category": "official", "label": "Nordic Chase official 2027 calendar and registration announcement"},
-      {"url": "https://nordicchase.com/ber-cph-road", "category": "official", "label": "Berlin to Copenhagen Road official completed-edition course and results"},
-      {"url": "https://nordicchase.com/terms-and-conditions", "category": "official", "label": "Nordic Chase official self-supported rules"}
+      {
+        "url": "https://nordicchase.com/",
+        "category": "official",
+        "label": "Nordic Chase official 2027 calendar and registration announcement"
+      },
+      {
+        "url": "https://nordicchase.com/ber-cph-road",
+        "category": "official",
+        "label": "Berlin to Copenhagen Road official completed-edition course and results"
+      },
+      {
+        "url": "https://nordicchase.com/terms-and-conditions",
+        "category": "official",
+        "label": "Nordic Chase official self-supported rules"
+      }
     ],
     "source_review": {
       "reviewed_at": "2026-08-15",

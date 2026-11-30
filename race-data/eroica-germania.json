@@ -49,14 +49,16 @@
       "field_depth": 2,
       "value": 4,
       "expenses": 3,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 3,
-      "overall_score": 64,
+      "overall_score": 70,
       "tier": 2,
       "tier_label": "TIER 2",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 69. adventure dimension dropped, road_surface added. Score recalculated: 64."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 69. adventure dimension dropped, road_surface added. Score recalculated: 64.",
+      "display_tier": 2,
+      "display_tier_label": "TIER 2"
     },
     "climb_profile": {
       "total_climbs": null,
@@ -108,7 +110,7 @@
       "bottom_line": "A licensed piece of the Eroica heritage-cycling series with genuine mixed-surface Rheingau terrain, but go in expecting a heritage ride, not a precisely documented, timed race."
     },
     "final_verdict": {
-      "score": "64/100",
+      "score": "70/100",
       "one_liner": "Licensed Eroica heritage ride through Rheingau vineyards — light on published course precision.",
       "should_you_race": "Yes if you want an Eroica-series experience on a period-correct bike through German wine country and don't need a precisely scouted, timed course.",
       "alternatives": "For other licensed Eroica Classic editions with similar heritage-bike rules, see Eroica Dolomiti (Italy), the original L'Eroica (Gaiole in Chianti, Tuscany), or Eroica Japan."

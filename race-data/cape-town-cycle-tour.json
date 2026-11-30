@@ -49,27 +49,29 @@
       ]
     },
     "fondo_rating": {
-      "overall_score": 64,
-      "tier": 2,
-      "tier_label": "TIER 2",
+      "overall_score": 76,
+      "tier": 1,
+      "tier_label": "TIER 1",
       "distance": 2,
       "climbing": 2,
       "descent_technicality": 2,
       "road_surface": 1,
       "climate_risk": 4,
       "altitude": 1,
-      "logistics": 1,
+      "logistics": 5,
       "prestige": 5,
       "organization": 5,
       "scenic_experience": 4,
       "community_culture": 5,
       "field_depth": 4,
       "value": 5,
-      "expenses": 1,
+      "expenses": 5,
       "cultural_impact": 3,
       "discipline": "gran_fondo",
-      "prestige_override": "Prestige 5 caps at T2 (score 64 < 75)",
-      "scoring_notes": "Prestige 5 confirmed (prestige_5_events list). The course is genuinely modest: 109km with 1,200m climbing at sea level. Scores 1-2 on all course-difficulty dimensions. But the event is world-class: 35,000 riders, full road closure, UCI GFWS 2026, R940 ($53) entry. Climate risk 4 due to Cape Doctor wind that has cancelled the event. Value 5 — $53 for full road closure, timing, 12 stations. Expenses 1 — drive-up for most participants."
+      "scoring_notes": "Prestige 5 confirmed (prestige_5_events list). The course is genuinely modest: 109km with 1,200m climbing at sea level. Scores 1-2 on all course-difficulty dimensions. But the event is world-class: 35,000 riders, full road closure, UCI GFWS 2026, R940 ($53) entry. Climate risk 4 due to Cape Doctor wind that has cancelled the event. Value 5 — $53 for full road closure, timing, 12 stations. Expenses 5 — $53 entry and drive-up for most participants. Logistics 5 — Cape Town CBD start, CPT airport 25 min.",
+      "display_tier": 1,
+      "display_tier_label": "TIER 1",
+      "tier_override_reason": "Prestige 5 + score >= 75 — promoted to Tier 1"
     },
     "climb_profile": {
       "total_climbs": 3,
@@ -167,7 +169,7 @@
       "bottom_line": "Cape Town Cycle Tour earns T2 through scale, organization, and cultural significance rather than course difficulty. If you want 35,000 riders on closed roads around a stunning peninsula for $53, there is literally nothing else like it. Just check the wind forecast."
     },
     "final_verdict": {
-      "score": "64/100",
+      "score": "76/100",
       "one_liner": "35,000 riders around the Cape Peninsula — the world's largest individually timed bike race, where the Cape Doctor wind is the real opponent.",
       "should_you_race": "Yes, if you appreciate the scale and setting over course difficulty. This is a celebration, not a sufferfest. Chapman's Peak alone is worth the trip. The UCI GFWS status in 2026 adds competitive credibility. Just know that the climbing is modest and the wind is the variable.",
       "alternatives": "Cadel Evans Great Ocean Road Ride (similar coastal format, Australia), Ride London (large-field UK sportive), Tour de Tucson (large-field American century)."

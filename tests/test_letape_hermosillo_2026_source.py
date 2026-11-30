@@ -88,7 +88,7 @@ def test_hermosillo_grade_follows_the_rubric() -> None:
         * 100
     )
 
-    assert rating["overall_score"] == expected == 56
+    assert rating["overall_score"] == expected == 53
     assert rating["tier"] == 3
     assert rating["tier_label"] == "TIER 3"
     assert _race()["training_plan_clearance"]["ladder"] == "SHORT-3"

@@ -675,25 +675,42 @@ def _append_rating_citations(text: str, refs: list[int]) -> str:
     return clean + ''.join(f'[{ref}]' for ref in refs)
 
 
-def _rating_score_judgment(label: str, score: Any) -> str:
-    """Turn the stored score into direct editorial copy without brand narration."""
+_FALLBACK_DIMENSION_BANDS = {
+    'road_surface': {
+        1: "Smooth tarmac throughout with minimal surface demand (1/5).",
+        2: "Mostly good asphalt with minor rough patches (2/5).",
+        3: "Mixed asphalt quality with some patched or rough sectors (3/5).",
+        4: "Rough roads, cobbled sectors, or mixed surfaces (4/5).",
+        5: "Signature rough terrain with major cobbles or strade bianche sectors (5/5).",
+    },
+    'logistics': {
+        1: "Remote venue with long airport transfers and limited lodging (1/5).",
+        2: "Small-town venue with longer transfers and tighter lodging (2/5).",
+        3: "Regional venue with moderate airport transfers and lodging options (3/5).",
+        4: "Major-town venue with straightforward airport access and lodging (4/5).",
+        5: "City-center hub with close major-airport access and ample lodging (5/5).",
+    },
+    'expenses': {
+        1: "Premium destination trip cost, typically $2,000+ all-in (1/5).",
+        2: "Expensive destination trip, typically $1,000-$2,000 all-in (2/5).",
+        3: "Standard event trip cost, typically $500-$1,000 all-in (3/5).",
+        4: "Moderate total trip cost, typically $300-$500 all-in (4/5).",
+        5: "Budget-friendly total cost, typically under $300 all-in (5/5).",
+    },
+}
+
+
+def _rating_score_judgment(label: str, score: Any, dimension: str = '') -> str:
+    """Turn the stored score into clean, neutral factual copy without robotic phrasing."""
     try:
-        numeric = float(score)
+        numeric = int(round(float(score)))
     except (TypeError, ValueError):
-        numeric = 0.0
-    if numeric >= 4.5:
-        verdict = "sits at the top of the scale"
-    elif numeric >= 3.5:
-        verdict = "lands high on the scale"
-    elif numeric >= 2.5:
-        verdict = "lands in the middle of the scale"
-    elif numeric >= 1.5:
-        verdict = "lands low on the scale"
-    elif numeric > 0:
-        verdict = "sits at the bottom of the scale"
-    else:
-        verdict = "is unrated"
-    return f"{label} {verdict}."
+        numeric = 0
+    if dimension in _FALLBACK_DIMENSION_BANDS and 1 <= numeric <= 5:
+        return _FALLBACK_DIMENSION_BANDS[dimension][numeric]
+    if 1 <= numeric <= 5:
+        return f"{label}: {numeric}/5."
+    return f"{label}: unrated."
 
 
 def _rating_group_fallback(total: int, group_id: str) -> str:
@@ -775,7 +792,7 @@ def _fallback_rating_explanation(race: dict, dimension: str, score: Any) -> str:
         if value := fact(course.get('character') or race.get('tagline')):
             context = f" {_rating_bumper(value, min_chars=1, max_chars=150)}"
 
-    return f"{_rating_score_judgment(label, score)}{context}"
+    return f"{_rating_score_judgment(label, score, dimension)}{context}"
 
 
 _PLAIN_DATE_RE = re.compile(
@@ -838,9 +855,11 @@ def normalize_race_data(data: dict) -> dict:
     for dim in ALL_DIMS:
         entry = bor.get(dim, {})
         score = entry.get('score', rating.get(dim, 0))
-        explanation = _editorialize_rating_explanation(
+        authored_explanation = _editorialize_rating_explanation(
             entry.get('explanation', ''), citation_count
         )
+        is_authored = bool(authored_explanation)
+        explanation = authored_explanation
         if not explanation:
             explanation = _editorialize_rating_explanation(
                 _fallback_rating_explanation(race, dim, score), citation_count
@@ -852,6 +871,7 @@ def normalize_race_data(data: dict) -> dict:
             'score': score,
             'explanation': _append_rating_citations(explanation, refs),
             'citation_refs': refs,
+            'is_authored': is_authored,
         }
 
     explicit_summaries = race.get('rating_summaries', {})
@@ -2518,44 +2538,142 @@ def build_sports_event_jsonld(rd: dict, today: Optional[date] = None) -> Optiona
     return jsonld
 
 
-def build_faq_jsonld(rd: dict) -> Optional[dict]:
-    """Build FAQPage JSON-LD from top rating explanations + verdict."""
+def _clean_faq_vital(value: Any) -> str:
+    """Return a clean vitals string for race-fact FAQs, or '' if placeholder."""
+    if value is None or isinstance(value, bool):
+        return ''
+    text = re.sub(r'\s+', ' ', str(value)).strip()
+    lower = text.lower()
+    if (
+        not text
+        or lower in {'unknown', 'tbd', 'n/a', 'none', '--', '?'}
+        or lower.startswith('check ')
+    ):
+        return ''
+    return text
+
+
+def _build_race_fact_faqs(rd: dict) -> list[tuple[str, str]]:
+    """Build genuine race-fact FAQ Q&As from verified vitals (no template Mad-Libs)."""
+    name = rd['name']
+    vitals = rd.get('vitals', {})
+    facts: list[tuple[str, str]] = []
+
+    dist_mi = _clean_faq_vital(vitals.get('distance_mi'))
+    dist_km = _clean_faq_vital(vitals.get('distance_km'))
+    elev_ft = _clean_faq_vital(vitals.get('elevation_ft'))
+    elev_m = _clean_faq_vital(vitals.get('elevation_m'))
+    if dist_mi or dist_km:
+        if dist_mi and dist_km:
+            dist_part = f"{dist_mi} miles ({dist_km} km)"
+        elif dist_mi:
+            dist_part = f"{dist_mi} miles"
+        else:
+            dist_part = f"{dist_km} km"
+        if elev_ft or elev_m:
+            try:
+                elev_ft_fmt = f"{int(round(float(elev_ft))):,}" if elev_ft else ''
+            except (ValueError, TypeError):
+                elev_ft_fmt = elev_ft
+            try:
+                elev_m_fmt = f"{int(round(float(elev_m))):,}" if elev_m else ''
+            except (ValueError, TypeError):
+                elev_m_fmt = elev_m
+            if elev_ft_fmt and elev_m_fmt:
+                elev_part = f" with {elev_ft_fmt} ft ({elev_m_fmt} m) of climbing"
+            elif elev_ft_fmt:
+                elev_part = f" with {elev_ft_fmt} ft of climbing"
+            else:
+                elev_part = f" with {elev_m_fmt} m of climbing"
+            facts.append((
+                f"How long is {name} and how much climbing does it have?",
+                f"{name} covers {dist_part}{elev_part}.",
+            ))
+        else:
+            facts.append((
+                f"How long is {name}?",
+                f"{name} covers {dist_part}.",
+            ))
+
+    location = _clean_faq_vital(vitals.get('location'))
+    date_raw = _clean_faq_vital(vitals.get('date_specific')) or _clean_faq_vital(vitals.get('date'))
+    date_str = _short_date(date_raw) if date_raw else ''
+    if location and date_str and not date_str.upper().startswith('TBD'):
+        facts.append((
+            f"When and where is {name} held?",
+            f"{name} takes place in {location} ({date_str}).",
+        ))
+    elif location:
+        facts.append((
+            f"Where is {name} held?",
+            f"{name} takes place in {location}.",
+        ))
+
+    registration = _clean_faq_vital(vitals.get('registration'))
+    entry_fee = _clean_faq_vital(vitals.get('entry_fee'))
+    if registration and not registration.lower().startswith(('http://', 'https://')):
+        reg_text = registration.rstrip('.')
+        if entry_fee and entry_fee.lower() not in reg_text.lower():
+            reg_text = f"{reg_text}. Entry fee: {entry_fee.rstrip('.')}"
+        facts.append((
+            f"How do you register for {name}?",
+            f"{reg_text}.",
+        ))
+
+    return facts
+
+
+def _collect_faq_items(rd: dict, max_dim_items: int) -> list[tuple[str, str]]:
+    """Collect FAQ items: authored dimension explanations + race-fact vitals + verdict.
+
+    Never emits fallback rating Mad-Libs into FAQPage JSON-LD or visible FAQ.
+    """
     explanations = rd.get('explanations', {})
     name = rd['name']
+    items: list[tuple[str, str]] = []
 
-    questions = []
-    # Pick top 5 dimensions by FAQ_PRIORITY that have explanations
     for dim in FAQ_PRIORITY:
-        if len(questions) >= 5:
+        if len(items) >= max_dim_items:
             break
         entry = explanations.get(dim, {})
+        if not entry.get('is_authored', True):
+            continue
         expl = entry.get('explanation', '').strip()
         if not expl:
             continue
         q_template = FAQ_TEMPLATES.get(dim, f'What about {dim} at {{name}}?')
-        questions.append({
-            "@type": "Question",
-            "name": q_template.format(name=name),
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": expl,
-            }
-        })
+        items.append((q_template.format(name=name), expl))
 
-    # Add verdict question
-    should_race = rd['final_verdict'].get('should_you_race', '').strip()
+    if len(items) < max_dim_items:
+        for q, a in _build_race_fact_faqs(rd):
+            if len(items) >= max_dim_items:
+                break
+            items.append((q, a))
+
+    should_race = rd.get('final_verdict', {}).get('should_you_race', '').strip()
     if should_race:
-        questions.append({
+        items.append((f"Should I race {name}?", should_race))
+
+    return items
+
+
+def build_faq_jsonld(rd: dict) -> Optional[dict]:
+    """Build FAQPage JSON-LD from authored explanations, race vitals, and verdict."""
+    items = _collect_faq_items(rd, max_dim_items=5)
+    if not items:
+        return None
+
+    questions = [
+        {
             "@type": "Question",
-            "name": f"Should I race {name}?",
+            "name": q,
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": should_race,
-            }
-        })
-
-    if not questions:
-        return None
+                "text": a,
+            },
+        }
+        for q, a in items
+    ]
 
     return {
         "@context": "https://schema.org",
@@ -5781,27 +5899,7 @@ def build_email_capture(rd: dict) -> str:
 def build_visible_faq(rd: dict) -> str:
     """Build visible FAQ section for long-tail SEO. Uses same data as FAQ schema
     but renders as on-page content with H3 headings for search engines."""
-    explanations = rd.get('explanations', {})
-    name = rd['name']
-    fv = rd['final_verdict']
-
-    questions = []
-    # Top FAQ dimensions
-    for dim in FAQ_PRIORITY:
-        if len(questions) >= 4:
-            break
-        entry = explanations.get(dim, {})
-        expl = entry.get('explanation', '').strip()
-        if not expl:
-            continue
-        q_template = FAQ_TEMPLATES.get(dim, f'What about {dim} at {{name}}?')
-        questions.append((q_template.format(name=name), expl))
-
-    # Verdict question
-    should_race = fv.get('should_you_race', '').strip()
-    if should_race:
-        questions.append((f"Should I race {name}?", should_race))
-
+    questions = _collect_faq_items(rd, max_dim_items=4)
     if not questions:
         return ''
 

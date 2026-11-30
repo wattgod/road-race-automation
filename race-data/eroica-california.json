@@ -68,14 +68,16 @@
       "field_depth": 2,
       "value": 3,
       "expenses": 2,
-      "road_surface": 1,
+      "road_surface": 5,
       "cultural_impact": 2,
-      "overall_score": 61,
+      "overall_score": 67,
       "tier": 2,
       "tier_label": "TIER 2",
       "discipline": "sportive",
       "prestige_override": null,
-      "scoring_notes": "Migrated from gravel-race-automation. Original score: 66. adventure dimension dropped, road_surface added. Score recalculated: 61. EDITORIAL WAVE 8 (2026-07-24): no dimension changes made — this event is now confirmed defunct (last held 2023), so the score is retained as a historical rating of the event as it existed rather than rescored, consistent with how birkebeinerrittet-road.json handles a defunct event. See catalog_flags for a taxonomy caveat matching eroica-dolomiti.json's precedent: fondo_rating.discipline is 'sportive' but the actual event had substantial unpaved content (~20-30% estimated on the Heroic route, verified 22% gravel on the Santa Lucia route) and vintage-bike equipment rules — it doesn't cleanly fit a paved-sportive taxonomy, and road_surface=1/descent_technicality=4 should be read with that in mind."
+      "scoring_notes": "Migrated from gravel-race-automation. Original score: 66. adventure dimension dropped, road_surface added. Score recalculated: 61. EDITORIAL WAVE 8 (2026-07-24): no dimension changes made — this event is now confirmed defunct (last held 2023), so the score is retained as a historical rating of the event as it existed rather than rescored, consistent with how birkebeinerrittet-road.json handles a defunct event. See catalog_flags for a taxonomy caveat matching eroica-dolomiti.json's precedent: fondo_rating.discipline is 'sportive' but the actual event had substantial unpaved content (~20-30% estimated on the Heroic route, verified 22% gravel on the Santa Lucia route) and vintage-bike equipment rules — it doesn't cleanly fit a paved-sportive taxonomy, and road_surface=1/descent_technicality=4 should be read with that in mind.",
+      "display_tier": 2,
+      "display_tier_label": "TIER 2"
     },
     "climb_profile": {
       "total_climbs": 4,
@@ -157,7 +159,7 @@
       "bottom_line": "Retired as of 2023. If you want a Central Coast vintage-bike or gravel-heritage ride today, look at the independent Central Coast Classico — a genuine but unaffiliated local successor, not an Eroica-branded continuation."
     },
     "final_verdict": {
-      "score": "61/100",
+      "score": "67/100",
       "one_liner": "California's L'Eroica outpost — genuine Central Coast dirt and wine-country stops, retired after 2023.",
       "should_you_race": "No — this event does not currently exist. If you want the experience it offered, look at the independent Central Coast Classico, which picked up similar Cambria-area terrain in 2026 without the Eroica branding.",
       "alternatives": "Central Coast Classico (unaffiliated local successor, Cambria area) for similar terrain; Eroica Dolomiti or the original L'Eroica (Tuscany) for a currently-active vintage-bike heritage ride within the actual Eroica family."
