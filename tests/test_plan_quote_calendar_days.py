@@ -92,6 +92,7 @@ def test_questionnaire_quote_counts_calendar_days(today, race, tz):
 @pytest.mark.parametrize("tz", _TIMEZONES)
 @pytest.mark.parametrize("today,race", _DST_CASES)
 def test_race_page_prep_strip_counts_calendar_days(today, race, tz):
+    from endure_offer import ENDURE_CTA_PRICE
     from generate_neo_brutalist import build_inline_js
     js = build_inline_js()
     m = re.search(r"\(function\(\) \{\n  var strip = document\.getElementById\('prep-strip'\);.*?\n\}\)\(\);",
@@ -102,10 +103,13 @@ def test_race_page_prep_strip_counts_calendar_days(today, race, tz):
         + plan_offer.plan_quote_js()
         + _dom_stub("prep-strip", race, ["rl-prep-countdown", "rl-prep-cta"])
         + m.group(0)
-        + "\nconsole.log(__els['rl-prep-cta'].textContent);"
+        + "\nconsole.log(JSON.stringify([__els['rl-prep-countdown'].textContent, __els['rl-prep-cta'].textContent]));"
     )
     weeks, _first = _expected(today, race)
-    assert _run_node(script, tz) == f"BUILD MY {weeks}-WEEK PLAN — {plan_offer.PRICE_LINE_UPPER}"
+    assert json.loads(_run_node(script, tz)) == [
+        f"{weeks} WEEKS OUT",
+        f"TRAIN IN ENDURE \u2014 {ENDURE_CTA_PRICE}",
+    ]
 
 
 @needs_node

@@ -77,12 +77,13 @@ class TestTrainingPlanRefund:
         from generate_training_plans import FAQ_ITEMS, build_pricing
         from generate_training_plan_pages import build_cta
 
-        promise = f"Within {REFUND_WINDOW_DAYS} days of your first payment"
-        assert promise in build_pricing()
-        assert any(promise in a for _, a in FAQ_ITEMS)
+        pricing = build_pricing()
+        assert "14-day free trial" in pricing
+        assert "cancel before the trial ends" in pricing.lower()
+        assert any("14-day free trial" in a and "cancel" in a.lower() for _, a in FAQ_ITEMS)
         cta = build_cta({"name": "Test Race", "slug": "test-race"})
-        assert f"within {REFUND_WINDOW_DAYS} days of your first payment" in cta
-        assert "full refund" in cta
+        assert "14-day free trial" in cta
+        assert "cancel before the trial ends" in cta.lower()
 
     def test_terms_rule_matches(self, terms):
         rule = _refund_rule(terms, "training-plans")

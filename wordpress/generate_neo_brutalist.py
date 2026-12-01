@@ -2356,9 +2356,9 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
       var ctaText = 'GET YOUR ' + weeks + '-WEEK ' + rd.race_name.toUpperCase() + ' PLAN';
       cfgCtaLink.textContent = ctaText;
       cfgCtaLink.removeAttribute('tabindex');
-      // Route configurator CTA to Endure Labs ($24/mo, 14-day free trial)
+      // Route configurator CTA to Endure Labs (14-day free trial)
       cfgCtaLink.href = 'https://endurelabs.app/sign-up?discipline=road&utm_source=roadie-labs&utm_medium=race-configurator&utm_campaign=endure_plan&race=' + encodeURIComponent(rd.slug);
-      cfgCtaDetail.textContent = totalWorkouts + ' workouts \u00b7 ''' + ENDURE_TRIAL_NOTE + r'''';
+      cfgCtaDetail.textContent = totalWorkouts + ' workouts \u00b7 14-day free trial \u00b7 $24 a month after (or $199 a year)';
       cfgCta.style.display = 'block';
       cfgCta.removeAttribute('aria-hidden');
     }
