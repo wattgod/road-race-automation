@@ -33,6 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from brand_tokens import COLORS, get_font_face_css, get_ga4_head_snippet, get_tokens_css, SITE_BASE_URL
 from shared_header import get_site_header_css, get_site_header_html
+from endure_offer import ENDURE_TERMS_SHORT, endure_plan_url, endure_signup_url
 from plan_offer import PRICE_LINE as PLAN_PRICE_LINE
 from cookie_consent import get_consent_banner_html
 
@@ -655,19 +656,25 @@ def build_faq(race_a: dict, race_b: dict) -> tuple:
 # ── Training CTA ─────────────────────────────────────────────────
 
 def build_training_cta(race_a: dict, race_b: dict) -> str:
-    """Training plan CTA block."""
+    """Training plan CTA block (Endure Labs primary CTA)."""
+    href_a = endure_plan_url(race_a, medium="vs-page") or endure_signup_url(
+        medium="vs-page", content=race_a["slug"], race=race_a["slug"]
+    )
+    href_b = endure_plan_url(race_b, medium="vs-page") or endure_signup_url(
+        medium="vs-page", content=race_b["slug"], race=race_b["slug"]
+    )
     return f'''<section class="rl-vs-cta">
   <h2>Still Deciding?</h2>
-  <p>Get a personalized training plan for either race — tailored to your fitness, schedule, and goals.</p>
+  <p>Build an adaptive training plan for either race in Endure Labs &mdash; tailored to your fitness, schedule, and goals.</p>
   <div class="rl-vs-cta-buttons">
-    <a href="/questionnaire/?race={esc(race_a["slug"])}" class="rl-vs-cta-btn rl-vs-cta-btn-a">
+    <a href="{esc(href_a)}" class="rl-vs-cta-btn rl-vs-cta-btn-a" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_a["slug"])}" data-ga-label="vs_{esc(race_a["slug"])}">
       Train for {esc(race_a["name"][:25])}
     </a>
-    <a href="/questionnaire/?race={esc(race_b["slug"])}" class="rl-vs-cta-btn rl-vs-cta-btn-b">
+    <a href="{esc(href_b)}" class="rl-vs-cta-btn rl-vs-cta-btn-b" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="vs-page" data-ga-race="{esc(race_b["slug"])}" data-ga-label="vs_{esc(race_b["slug"])}">
       Train for {esc(race_b["name"][:25])}
     </a>
   </div>
-  <p class="rl-vs-cta-sub">{PLAN_PRICE_LINE}, one 4-week block at a time. Ends after race week.</p>
+  <p class="rl-vs-cta-sub">{esc(ENDURE_TERMS_SHORT)}</p>
 </section>'''
 
 

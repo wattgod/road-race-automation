@@ -1426,11 +1426,11 @@ class TestFullPage:
         deep_start = html.index('id="deep-dive"')
         top = html[:deep_start]
         deep = html[deep_start:]
-        assert top.count('START MY CUSTOM PLAN &rarr;') == 1
+        assert top.count('TRAIN FOR THIS RACE IN ENDURE &rarr;') == 1
         assert top.count('GET ME IN YOUR CORNER &rarr;') == 1
         assert 'Really want to see what you can do?' in top
         assert 'Less than one gel per ride' not in html
-        assert 'START MY CUSTOM PLAN' not in deep
+        assert 'TRAIN FOR THIS RACE IN ENDURE' not in deep
         assert 'GET ME IN YOUR CORNER' not in deep
 
     def test_deep_dive_has_training_intelligence_without_commerce(self, normalized_data):

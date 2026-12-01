@@ -151,8 +151,6 @@ FORBIDDEN = [
     (re.compile(r"\$249"), "$249"),
     (re.compile(r"one[- ]time (payment|purchase)", re.I), "one-time payment"),
     (re.compile(r"no subscription", re.I), "no subscription"),
-    (re.compile(r"/\s*mo\b", re.I), "/mo"),
-    (re.compile(r"\bmonthly\b", re.I), "monthly"),
     # The old plan's refund window. Not every "7 days": the site footer's
     # Endure trial ("Try Endure for 14 days") and course advice ("arrive 5-7
     # days early") are not plan terms.
@@ -202,12 +200,13 @@ class TestNoRetiredTermsNearOffer:
 
     def test_race_page_offer_is_rate_only(self, race):
         from generate_neo_brutalist import build_custom_plan_offer
-        # Undated/ineligible active races fall back to the rate-only custom plan offer.
+        # Undated active races also route to Endure Labs ($24/month, 14-day free trial).
         undated = {**race, "vitals": {**race["vitals"], "date_specific": "2027: TBD"}}
         offer = build_custom_plan_offer(undated)
-        assert "$49.99 / FOUR WEEKS" in offer
+        assert "$24/MONTH" in offer
+        assert "$49.99" not in offer
+        assert 'data-cta="endure_plan"' in offer
         assert "data-plan-quote" not in offer
-        assert "Ends after race week" in offer
 
     def test_price_line_is_the_rate(self):
         assert plan_offer.PRICE_LINE == "$49.99 / four weeks"
@@ -237,9 +236,10 @@ class TestNoRetiredTermsNearOffer:
     def test_training_plans_page(self):
         from generate_training_plans import generate_training_page
         html = generate_training_page()
-        assert plan_offer.PRICE_LINE in html
-        assert "Every 4 Weeks" not in html  # one wording of the rate
-        assert f"{REFUND_WINDOW_DAYS} days" in html
+        assert "$24/mo" in html
+        assert "$49.99" not in html
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "/plan/manage" in html
         assert_clean(html, "/training-plans/")
 
     def test_race_training_plan_page(self):
@@ -321,7 +321,8 @@ class TestNoRetiredTermsNearOffer:
         from generate_goals_2027 import OFFER
         for plan in OFFER["plans"]:
             assert_clean(plan["price"], "goals step-two offer")
-            assert plan_offer.PRICE_LINE in plan["price"]
+            assert "$24/mo" in plan["price"]
+            assert "$49.99" not in plan["price"]
 
     def test_legal_training_plan_terms(self):
         from generate_legal_pages import get_terms_content

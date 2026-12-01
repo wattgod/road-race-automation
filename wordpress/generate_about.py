@@ -29,6 +29,7 @@ from newsletter_signup import NEWSLETTER_TEXT, newsletter_form_html
 from shared_footer import get_mega_footer_html
 from shared_header import get_site_header_html
 from cookie_consent import get_consent_banner_html
+from endure_offer import ENDURE_PRICE_SHORT, endure_signup_url
 from plan_offer import PRICE_LINE as PLAN_PRICE_LINE
 
 OUTPUT_DIR = Path(__file__).parent / "output"
@@ -205,8 +206,8 @@ def build_ctas() -> str:
       <div class="rl-about-ctas">
         <div class="rl-about-cta">
           <h3>Training Plans</h3>
-          <p>Race-specific. Built for your target event. {PLAN_PRICE_LINE}, one 4-week block at a time, until race week.</p>
-          <a href="{SITE_BASE_URL}/questionnaire/" class="rl-about-cta-btn rl-about-cta-btn--gold" data-cta="training_plans" data-ab="training_cta_btn">BUILD MY PLAN</a>
+          <p>Race-specific adaptive training in Endure Labs. {ENDURE_PRICE_SHORT} after a 14-day free trial.</p>
+          <a href="{endure_signup_url(medium='about', content='about_cta')}" class="rl-about-cta-btn rl-about-cta-btn--gold" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="about" data-ga-race="" data-ga-label="about_training_plans" data-ab="training_cta_btn">TRAIN IN ENDURE</a>
         </div>
         <div class="rl-about-cta">
           <h3>1:1 Coaching</h3>

@@ -48,6 +48,7 @@ from brand_tokens import COLORS, get_ga4_head_snippet, get_preload_hints  # noqa
 from shared_footer import get_mega_footer_html  # noqa: E402
 from shared_header import get_site_header_html, get_site_header_js  # noqa: E402
 from cookie_consent import get_consent_banner_html  # noqa: E402
+from endure_offer import ENDURE_PRICE_SHORT, endure_signup_url  # noqa: E402
 from plan_offer import PRICE_LINE as PLAN_PRICE_LINE  # noqa: E402
 from generate_coaching_apply import build_apply_css, build_progress_bar  # noqa: E402
 
@@ -239,11 +240,11 @@ OFFER = {
     # for Roadie Labs would be a dead product, not a dead link, which is the
     # same failure this task's spec forbids.
     "plans": [
-        {"key": "race", "price": f"Race Plan: {PLAN_PRICE_LINE}, one 4-week block at a time, until race week",
-         "cta": f"Build my {NEXT} plan", "cta_href": "/questionnaire/?src=goals"},
+        {"key": "race", "price": f"Endure Labs: {ENDURE_PRICE_SHORT} after a 14-day free trial",
+         "cta": f"Train for {NEXT} in Endure", "cta_href": endure_signup_url(medium="goals", content="goals_2027")},
     ],
     "decline": "Just the poster, thanks",
-    "terms": "I build every plan myself. You see the number before you pay.",
+    "terms": "14-day free trial, then $24/mo (or $199/yr). Card required. Cancel online any time.",
 }
 
 RESULTS = {

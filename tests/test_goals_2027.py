@@ -158,10 +158,9 @@ def test_only_one_plan_product_race_plan_no_season_plan():
     assert keys == ["race"]
     # The one price line, from the single source (wordpress/plan_offer.py),
     # never a hand-typed figure.
-    from plan_offer import PRICE_LINE
-    assert PRICE_LINE in plans[0]["price"]
-    assert "until race week" in plans[0]["price"]
-    assert plans[0]["cta_href"] == "/questionnaire/?src=goals"
+    assert "$24/mo" in plans[0]["price"]
+    assert "$49.99" not in plans[0]["price"]
+    assert plans[0]["cta_href"].startswith("https://endurelabs.app/sign-up?")
     assert "season" not in [p["key"] for p in plans]
 
 
@@ -188,9 +187,9 @@ def test_offer_c_headline_avoids_the_banned_faux_insight_pattern():
 
 def test_offer_terms_has_no_refund_line_and_no_dollar_figure():
     terms = goals.OFFER["terms"]
-    assert terms.startswith("I build every plan myself")
+    assert "14-day free trial" in terms
+    assert "$24/mo" in terms
     assert "refund" not in terms.lower()
-    assert "$" not in terms
 
 
 def test_goal_section_carries_number_and_is_scroll_triggered():

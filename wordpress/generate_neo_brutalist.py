@@ -51,7 +51,16 @@ from plan_offer import (
     plan_quote_js,
 )
 from shared_footer import get_mega_footer_css, get_mega_footer_html
-from endure_offer import ENDURE_PLAN_COPY, ENDURE_RACE_CTA, endure_plan_url, endure_signup_url
+from endure_offer import (
+    ENDURE_CTA_PRICE,
+    ENDURE_PLAN_COPY,
+    ENDURE_PRICE_SHORT,
+    ENDURE_RACE_CTA,
+    ENDURE_TERMS_SHORT,
+    ENDURE_TRIAL_NOTE,
+    endure_plan_url,
+    endure_signup_url,
+)
 from shared_header import get_site_header_css, get_site_header_html, get_site_header_js
 
 # ── Constants ──────────────────────────────────────────────────
@@ -1824,7 +1833,7 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
   var cd = document.getElementById('rl-prep-countdown');
   if (cd) cd.textContent = quote.weeks + ' WEEKS OUT';
   var cta = document.getElementById('rl-prep-cta');
-  if (cta) cta.textContent = 'BUILD MY ' + quote.weeks + '-WEEK PLAN — ''' + PLAN_PRICE_LINE_UPPER + r'''';
+  if (cta) cta.textContent = 'TRAIN IN ENDURE \u2014 ''' + ENDURE_CTA_PRICE + r'''';
 })();
 
 // CTA click tracking — GA4
@@ -2347,12 +2356,9 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
       var ctaText = 'GET YOUR ' + weeks + '-WEEK ' + rd.race_name.toUpperCase() + ' PLAN';
       cfgCtaLink.textContent = ctaText;
       cfgCtaLink.removeAttribute('tabindex');
-      // Pass configurator selections to questionnaire for pre-population
-      cfgCtaLink.href = '/questionnaire/?race=' + encodeURIComponent(rd.slug) +
-        '&level=' + encodeURIComponent(level) +
-        '&hours=' + encodeURIComponent(hours) +
-        '&weeks=' + weeks;
-      cfgCtaDetail.textContent = totalWorkouts + ' workouts \u00b7 ''' + PLAN_PRICE_LINE + r''', one 4-week block at a time \u00b7 Ends after race week';
+      // Route configurator CTA to Endure Labs ($24/mo, 14-day free trial)
+      cfgCtaLink.href = 'https://endurelabs.app/sign-up?discipline=road&utm_source=roadie-labs&utm_medium=race-configurator&utm_campaign=endure_plan&race=' + encodeURIComponent(rd.slug);
+      cfgCtaDetail.textContent = totalWorkouts + ' workouts \u00b7 ''' + ENDURE_TRIAL_NOTE + r'''';
       cfgCta.style.display = 'block';
       cfgCta.removeAttribute('aria-hidden');
     }
@@ -2362,13 +2368,10 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
     var stickyLink = document.getElementById('rl-sticky-cta-link');
     var stickyIsEndure = stickyLink && stickyLink.getAttribute('data-cta') === 'endure_plan';
     if (stickyText && !stickyIsEndure) {
-      stickyText.textContent = weeks + '-WEEK PLAN \u2014 ''' + PLAN_PRICE_LINE_UPPER + r'''';
+      stickyText.textContent = 'TRAIN IN ENDURE \u2014 ''' + ENDURE_CTA_PRICE + r'''';
     }
     if (stickyLink && !stickyIsEndure) {
-      stickyLink.href = '/questionnaire/?race=' + encodeURIComponent(rd.slug) +
-        '&level=' + encodeURIComponent(level) +
-        '&hours=' + encodeURIComponent(hours) +
-        '&weeks=' + weeks;
+      stickyLink.href = 'https://endurelabs.app/sign-up?discipline=road&utm_source=roadie-labs&utm_medium=sticky-bar&utm_campaign=endure_plan&race=' + encodeURIComponent(rd.slug);
     }
 
     previewActive = true;
@@ -2403,7 +2406,7 @@ document.querySelectorAll('.rl-pack-workout').forEach(function(card) {
           var stickyL = document.getElementById('rl-sticky-cta-link');
           var stickyT = document.getElementById('rl-sticky-cta-text');
           if (stickyT && !(stickyL && stickyL.getAttribute('data-cta') === 'endure_plan')) {
-            stickyT.textContent = 'BUILD MY PLAN \u2014 ''' + PLAN_PRICE_LINE_UPPER + r'''';
+            stickyT.textContent = 'TRAIN IN ENDURE \u2014 ''' + ENDURE_CTA_PRICE + r'''';
           }
           previewActive = false;
           btn.textContent = 'UPDATE PREVIEW';
@@ -3663,6 +3666,10 @@ def build_training(rd: dict) -> str:
         display_date = f"{display_month} {int(parts[2])}, {parts[0]}"
         countdown_html = f'<div class="rl-countdown" data-date="{cd_start}"><span class="rl-countdown-num" id="rl-days-left">{esc(display_date)}</span> {esc(race_name.upper())}</div>'
 
+    endure_href = (
+        endure_plan_url(rd, medium="race-page")
+        or endure_signup_url(medium="race-page", content=rd['slug'], race=rd['slug'])
+    )
     return f'''<section id="training" class="rl-section rl-training-offer rl-fade-section" data-measure-section="offer">
     <div class="rl-section-header">
       <span class="rl-section-kicker">[07]</span>
@@ -3672,21 +3679,21 @@ def build_training(rd: dict) -> str:
       {countdown_html}
       <div class="rl-training-primary">
         <h3>Built for {esc(race_name)}</h3>
-        <p class="rl-training-subtitle">{PLAN_PRICE_LINE}, one 4-week block at a time. Ends after race week.</p>
-        <p class="rl-training-built-for">Your race date, available hours, and the road demands above determine the build. Start with a short questionnaire; the plan follows from your answers.</p>
+        <p class="rl-training-subtitle">{esc(ENDURE_TRIAL_NOTE)}.</p>
+        <p class="rl-training-built-for">Your race date, available hours, and the road demands above shape your plan in Endure Labs &mdash; and adapt the week as you respond to the work.</p>
         <ul class="rl-training-bullets">
-          <li>Structured workouts pushed to your device</li>
-          <li>Built around the weeks and training time you actually have</li>
+          <li>Structured workouts matched to your schedule and fitness</li>
+          <li>Daily readiness check-ins that adapt sessions when fatigue or life shifts</li>
           <li>Climbing, descending, heat, and altitude work matched to the course</li>
           <li>Race fueling and pacing guidance</li>
         </ul>
-        <a href="{esc(TRAINING_PLANS_URL)}?race={esc(rd['slug'])}" class="rl-btn" data-cta="custom_plan" data-ab="training_cta_btn">{PLAN_CTA_LABEL}</a>
+        <a href="{esc(endure_href)}" class="rl-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}" data-ab="training_cta_btn">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
       </div>
       <div class="rl-training-secondary">
         <div class="rl-training-secondary-text">
           <h4>1:1 Coaching</h4>
           <p class="rl-training-subtitle">Get a coach. From $199 / 4 weeks.</p>
-          <p>Your coach reviews every session, adjusts when life happens, and builds race-day strategy with you. Not a plan &mdash; a partnership.</p>
+          <p>I review every session, adjust when life happens, and build race-day strategy with you. Not a plan &mdash; a partnership.</p>
         </div>
         <a href="{esc(COACHING_URL)}" class="rl-btn" data-cta="coaching_apply">APPLY FOR 1:1 COACHING</a>
       </div>
@@ -3954,21 +3961,17 @@ def build_goal_card(rd: dict) -> str:
 
 
 def build_custom_plan_offer(rd: dict) -> str:
-    """Build the race-page primary training offer.
-
-    Eligible upcoming road races promote Endure Labs as the single primary
-    self-serve CTA (clean 2-rung ladder: Endure Labs + 1:1 Coaching).
-    Races without a confirmed upcoming Endure handoff fall back to the
-    custom-plan offer.
-    """
+    """Build the race-page primary training offer (Endure Labs $24/mo primary CTA)."""
     race_name = rd['name']
-    endure_href = endure_plan_url(rd, medium="race-page")
-    if endure_href:
-        copy = (
-            f"A training plan for {race_name}—shaped to your fitness, the course's "
-            "road demands, and the hours you have in Endure."
-        )
-        return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
+    endure_href = (
+        endure_plan_url(rd, medium="race-page")
+        or endure_signup_url(medium="race-page", content=rd['slug'], race=rd['slug'])
+    )
+    copy = (
+        f"A training plan for {race_name}—shaped to your fitness, the course's "
+        "road demands, and the hours you have in Endure."
+    )
+    return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
   <div class="rl-approved-inner">
     <span class="rl-approved-kicker">Endure Labs</span>
     <h2>Train for {esc(race_name)}</h2>
@@ -3978,25 +3981,6 @@ def build_custom_plan_offer(rd: dict) -> str:
     <a class="rl-plan-cta" href="{esc(endure_href)}" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}" data-ga-label="race_page_{esc(rd['slug'])}" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
     <span class="rl-offer-price">$24/MONTH &middot; 14 DAYS FREE</span>
     <span class="rl-offer-terms">14 days free. Card required. Cancel online before your trial ends to avoid a charge.</span>
-  </div>
-</section>'''
-
-    copy = (
-        f"A training plan for {race_name}—shaped to your fitness, the course's "
-        "road demands, and the hours you have."
-    )
-    href = f"{TRAINING_PLANS_URL}?race={rd['slug']}"
-    # Rate only: no total, payment count or per-race sum (Matti, 2026-11-17).
-    return f'''<section class="rl-approved-section rl-offer" data-measure-section="custom-plan">
-  <div class="rl-approved-inner">
-    <span class="rl-approved-kicker">Custom plan</span>
-    <h2>Train for {esc(race_name)}</h2>
-    <p>{esc(copy)}</p>
-  </div>
-  <div class="rl-approved-inner rl-offer-action">
-    <a class="rl-plan-cta" href="{esc(href)}" data-cta="custom_plan">START MY CUSTOM PLAN &rarr;</a>
-    <span class="rl-offer-price">{PLAN_PRICE_LINE_UPPER}</span>
-    <span class="rl-offer-terms">One 4-week block at a time. Ends after race week.</span>
   </div>
 </section>'''
 
@@ -5157,7 +5141,10 @@ def build_prep_strip(rd: dict) -> str:
     cd_start, _ = parse_event_dates(rd['vitals'].get('date_specific', ''))
     date_attr = f' data-race-date="{esc(cd_start)}"' if cd_start else ''
 
-    plan_url = f"{TRAINING_PLANS_URL}?race={esc(slug)}"
+    plan_url = (
+        endure_plan_url(rd, medium="prep-strip")
+        or endure_signup_url(medium="prep-strip", content=slug, race=slug)
+    )
 
     return f'''<section id="prep-strip" class="rl-prep-strip"{date_attr} aria-label="Preparation profile summary">
     <div class="rl-prep-head">
@@ -5170,7 +5157,7 @@ def build_prep_strip(rd: dict) -> str:
     </div>
     <div class="rl-prep-actions">
       <a href="#train-for-race" class="rl-btn rl-btn--outline" data-cta="prep_profile_full">FULL PREP PROFILE &darr;</a>
-      <a href="{plan_url}" class="rl-btn" data-cta="prep_strip_build" id="rl-prep-cta">{PLAN_CTA_LABEL}</a>
+      <a href="{esc(plan_url)}" class="rl-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="prep-strip" data-ga-race="{esc(slug)}" id="rl-prep-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
       <a href="#prep-kit-capture" class="rl-prep-kit-link" data-cta="prep_strip_kit">Free {esc(race_name)} prep kit &rarr;</a>
     </div>
   </section>'''
@@ -5544,7 +5531,10 @@ def build_train_for_race(rd: dict, include_commerce: bool = True) -> str:
     workouts_html = '\n      '.join(workout_cards)
     num_workouts = len(workout_cards)
 
-    plan_url = f"{TRAINING_PLANS_URL}?race={esc(slug)}"
+    plan_url = (
+        endure_plan_url(rd, medium="train-for-race")
+        or endure_signup_url(medium="train-for-race", content=slug, race=slug)
+    )
 
     configurator_html = ''
     plan_cta_html = ''
@@ -5594,12 +5584,12 @@ def build_train_for_race(rd: dict, include_commerce: bool = True) -> str:
         <div class="rl-cfg-details" id="rl-cfg-details"></div>
       </div>'''
         plan_cta_html = f'''<div class="rl-pack-cta" id="rl-pack-cta-default">
-        <a href="{plan_url}" class="rl-btn" id="rl-pack-cta-link">{PLAN_CTA_LABEL}</a>
-        <p class="rl-pack-cta-detail">Race-specific. Built for {esc(race_name)}. {PLAN_PRICE_LINE}, one 4-week block at a time, ending after race week.</p>
+        <a href="{esc(plan_url)}" class="rl-btn" id="rl-pack-cta-link" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="train-for-race" data-ga-race="{esc(slug)}">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
+        <p class="rl-pack-cta-detail">Race-specific. Built for {esc(race_name)} in Endure Labs. {esc(ENDURE_TRIAL_NOTE)}.</p>
         <p class="rl-pack-cta-detail"><a href="/race/{esc(slug)}/training-plan/" data-cta="pack_plan_guide">Read the full {esc(race_name)} training guide &rarr;</a></p>
       </div>
       <div class="rl-pack-cta rl-cfg-cta" id="rl-cfg-cta" style="display:none;" aria-hidden="true">
-        <a href="{plan_url}" class="rl-btn rl-cfg-cta-btn" id="rl-cfg-cta-link" tabindex="-1">BUILD MY PLAN</a>
+        <a href="{esc(plan_url)}" class="rl-btn rl-cfg-cta-btn" id="rl-cfg-cta-link" tabindex="-1" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-configurator" data-ga-race="{esc(slug)}">TRAIN IN ENDURE</a>
         <p class="rl-pack-cta-detail" id="rl-cfg-cta-detail"></p>
       </div>'''
         race_data_script = f'<script>window.__RL_RACE_DATA__={race_data_json};</script>'

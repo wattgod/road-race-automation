@@ -87,7 +87,9 @@ class TestAntiShillStructure:
         assert html.find('id="fueling"') < html.find('id="get-plan"')
 
     def test_prefilled_questionnaire_cta(self, html):
-        assert "questionnaire/?race=maratona-dles-dolomites" in html
+        assert "https://endurelabs.app/sign-up?" in html
+        assert "race=maratona-dles-dolomites" in html
+        assert "$49.99" not in html
 
     def test_links_to_free_prep_kit(self, html):
         assert "/race/maratona-dles-dolomites/prep-kit/" in html
@@ -182,7 +184,8 @@ class TestSafety:
         r["vitals"]["date_specific"] = ""
         h = generate_page(r, pack)
         assert 'data-race-date="' not in h  # attribute absent (JS source still mentions the name)
-        assert "$49.99 / FOUR WEEKS" in h  # generic price copy survives
+        assert "$24/MO" in h  # generic Endure Labs price copy survives
+        assert "$49.99" not in h
 
     def test_no_pack_returns_skip(self):
         assert load_pack("no-such-slug-xyz") == {}
