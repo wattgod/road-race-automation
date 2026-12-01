@@ -94,13 +94,35 @@ function rl_cookie_consent_banner() {
   if(!window.__rlGaDelegated&&document.addEventListener){
     window.__rlGaDelegated=true;
     document.addEventListener('click',function(e){
-      var el=e.target&&e.target.closest?e.target.closest('[data-ga]'):null;
+      var el=e&&e.target&&e.target.closest?e.target.closest('[data-ga]'):null;
       if(!el||typeof gtag!=='function')return;
       var ev=el.getAttribute('data-ga');
       if(!ev)return;
+      if(e&&(e.__rlEndureClickHandled||e.__rlCtaTracked)&&(ev==='endure_plan_click'||ev==='coaching_cta_click'))return;
       var params={event_label:el.getAttribute('data-ga-label')||''};
       var href=el.getAttribute('href');
       if(href)params.link_url=href;
+      if(ev==='endure_plan_click'||ev==='endure_trial_click'){
+        var surf=el.getAttribute('data-ga-surface');
+        if(!surf&&href){
+          var um=href.match(/[?&]utm_medium=([^&#]+)/);
+          if(um)surf=decodeURIComponent(um[1]);
+        }
+        if(!surf&&params.event_label==='site_footer')surf='site-footer';
+        var slug=el.getAttribute('data-ga-race');
+        if(slug==null){
+          var rm=href?href.match(/[?&]race=([^&#]+)/):null;
+          if(rm){slug=decodeURIComponent(rm[1]);}
+          else if(typeof document.querySelector==='function'){
+            var pg=document.querySelector('[data-race-slug]');
+            slug=pg?(pg.getAttribute('data-race-slug')||''):'';
+          }else{slug='';}
+        }
+        params.brand='roadie-labs';
+        params.surface=surf||'';
+        params.race_slug=slug||'';
+        params.discipline='road';
+      }
       gtag('event',ev,params);
     });
   }

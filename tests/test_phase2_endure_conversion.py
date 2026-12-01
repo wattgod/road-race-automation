@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import cookie_consent  # noqa: E402
 import endure_offer  # noqa: E402
 import generate_calendar as cal  # noqa: E402
+import generate_homepage as hp  # noqa: E402
 import generate_neo_brutalist as nb  # noqa: E402
 import generate_prep_kit as pk  # noqa: E402
 import generate_questionnaire as qgen  # noqa: E402
@@ -28,6 +29,7 @@ import generate_sitemap as sm  # noqa: E402
 import generate_state_hubs as sh  # noqa: E402
 import generate_tier_hubs as th  # noqa: E402
 import generate_training_plan_pages as tpp  # noqa: E402
+import shared_footer  # noqa: E402
 
 TODAY = date(2026, 11, 30)
 
@@ -111,9 +113,13 @@ def test_eligible_race_page_promotes_endure_primary_and_sticky_bar():
     offer_end = html.index("</section>", offer_start)
     offer_block = html[offer_start:offer_end]
     assert 'data-cta="endure_plan"' in offer_block
+    assert 'data-ga="endure_plan_click"' in offer_block
+    assert 'data-ga-surface="race-page"' in offer_block
+    assert 'data-ga-race="alpe-dhuzes"' in offer_block
     assert "https://endurelabs.app/sign-up?" in offer_block
     assert "utm_source=roadie-labs" in offer_block
     assert "utm_medium=race-page" in offer_block
+    assert "utm_campaign=endure_plan" in offer_block
     assert "/questionnaire/" not in offer_block
 
     # 2-rung ladder: Endure primary + 1:1 Coaching escalation
@@ -123,6 +129,8 @@ def test_eligible_race_page_promotes_endure_primary_and_sticky_bar():
     # Sticky bottom CTA bar points to Endure with sticky-bar attribution
     assert 'id="rl-sticky-cta"' in html
     assert 'id="rl-sticky-cta-link"' in html
+    assert 'data-ga-surface="sticky-bar"' in html
+    assert 'data-ga-race="alpe-dhuzes"' in html
     assert "utm_medium=sticky-bar" in html
 
 
@@ -133,15 +141,21 @@ def test_prep_kit_and_hubs_carry_endure_cta_bands():
     assert "https://endurelabs.app/sign-up?" in pk_eligible
     assert "race=alpe-dhuzes" in pk_eligible
     assert "utm_medium=prep-kit" in pk_eligible
+    assert "utm_campaign=endure_plan" in pk_eligible
     assert 'data-cta="endure_plan"' in pk_eligible
     assert 'data-ga="endure_plan_click"' in pk_eligible
+    assert 'data-ga-surface="prep-kit"' in pk_eligible
+    assert 'data-ga-race="alpe-dhuzes"' in pk_eligible
 
     # Prep kit: undated race falls back to generic Endure sign-up with utm_medium=prep-kit
     undated = {**alpe_rd, "vitals": {**alpe_rd["vitals"], "date_specific": "2027: TBD"}}
     pk_fallback = pk.build_pk_footer_cta(undated)
     assert "https://endurelabs.app/sign-up?" in pk_fallback
     assert "utm_medium=prep-kit" in pk_fallback
-    assert "race=" not in pk_fallback
+    assert 'data-ga-surface="prep-kit"' in pk_fallback
+    assert 'data-ga-race="alpe-dhuzes"' in pk_fallback
+    pk_fallback_href = re.search(r'href="(https://endurelabs\.app/sign-up[^"]*)"', pk_fallback)
+    assert pk_fallback_href and "race=" not in pk_fallback_href.group(1)
 
     # Tier hub: utm_medium=tier-hub
     sample_races = [
@@ -152,6 +166,7 @@ def test_prep_kit_and_hubs_carry_endure_cta_bands():
     assert "https://endurelabs.app/sign-up?" in tier_html
     assert "utm_medium=tier-hub" in tier_html
     assert 'data-ga="endure_plan_click"' in tier_html
+    assert 'data-ga-surface="tier-hub"' in tier_html
 
     # State hub: utm_medium=state-hub
     state_races = [
@@ -163,6 +178,7 @@ def test_prep_kit_and_hubs_carry_endure_cta_bands():
     assert "https://endurelabs.app/sign-up?" in state_html
     assert "utm_medium=state-hub" in state_html
     assert 'data-ga="endure_plan_click"' in state_html
+    assert 'data-ga-surface="state-hub"' in state_html
 
     # Calendar: utm_medium=calendar
     cal_races = [{
@@ -174,6 +190,17 @@ def test_prep_kit_and_hubs_carry_endure_cta_bands():
     assert "https://endurelabs.app/sign-up?" in cal_html
     assert "utm_medium=calendar" in cal_html
     assert 'data-ga="endure_plan_click"' in cal_html
+    assert 'data-ga-surface="calendar"' in cal_html
+
+    # Site footer: utm_medium=site-footer + utm_campaign=endure_plan + endure_plan_click
+    footer_html = shared_footer.get_mega_footer_html()
+    assert "utm_source=roadie-labs" in footer_html
+    assert "utm_medium=site-footer" in footer_html
+    assert "utm_campaign=endure_plan" in footer_html
+    assert "discipline=road" in footer_html
+    assert 'data-ga="endure_plan_click"' in footer_html
+    assert 'data-ga-surface="site-footer"' in footer_html
+    assert "endure_trial_click" not in footer_html
 
 
 # ── 2. Gate Defunct / Cancelled / MTB Out of /training-plan/ & Sitemap ──
@@ -335,8 +362,11 @@ def test_race_page_ga4_handler_maps_data_cta_and_sections_accurately():
 
     # First click: endure_plan -> endure_plan_click + cta_click(cta_type='endure_plan', cta_section='custom-plan')
     assert events[0]["name"] == "endure_plan_click"
-    assert events[0]["params"]["cta_section"] == "custom-plan"
+    assert events[0]["params"]["brand"] == "roadie-labs"
+    assert events[0]["params"]["surface"] == "race-page"
     assert events[0]["params"]["race_slug"] == "alpe-dhuzes"
+    assert events[0]["params"]["discipline"] == "road"
+    assert events[0]["params"]["cta_section"] == "custom-plan"
     assert events[1]["name"] == "cta_click"
     assert events[1]["params"]["cta_type"] == "endure_plan"
     assert events[1]["params"]["cta_section"] == "custom-plan"
@@ -350,8 +380,111 @@ def test_race_page_ga4_handler_maps_data_cta_and_sections_accurately():
 
     # Third click: sticky bar -> endure_plan_click + cta_click(cta_section='rl-sticky-cta')
     assert events[4]["name"] == "endure_plan_click"
+    assert events[4]["params"]["brand"] == "roadie-labs"
+    assert events[4]["params"]["surface"] == "sticky-bar"
+    assert events[4]["params"]["race_slug"] == "alpe-dhuzes"
+    assert events[4]["params"]["discipline"] == "road"
     assert events[4]["params"]["cta_section"] == "rl-sticky-cta"
     assert events[5]["params"]["cta_type"] == "endure_plan"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_race_page_and_cookie_consent_do_not_double_fire_endure_plan_click():
+    inline_js = nb.build_inline_js()
+    m = re.search(r"// CTA click tracking — GA4\n(\(function\(\) \{.*?\}\)\(\);)", inline_js, re.S)
+    assert m, "GA4 CTA click handler not found in build_inline_js()"
+    inline_handler = m.group(1)
+
+    banner_html = cookie_consent.get_consent_banner_html()
+    m_banner = re.search(r"<script>(.*?)</script>", banner_html, re.S)
+    assert m_banner, "Script block not found in cookie_consent.get_consent_banner_html()"
+    banner_js = m_banner.group(1)
+
+    node_script = f"""
+    var events = [];
+    var docClick = null;
+    global.window = {{ rlConsentRequiresOptIn: false, addEventListener: function(){{}}, removeEventListener: function(){{}} }};
+    global.gtag = function(cmd, name, params) {{ events.push({{cmd: cmd, name: name, params: params}}); }};
+    function makeEl(attrs, text, sectionAttrs) {{
+      var listeners = {{}};
+      return {{
+        textContent: text || '',
+        classList: {{ contains: function() {{ return false; }} }},
+        getAttribute: function(k) {{ return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; }},
+        closest: function(sel) {{
+          if (sel === '[data-ga]') return attrs['data-ga'] ? this : null;
+          if (!sectionAttrs) return null;
+          return {{
+            id: sectionAttrs.id || '',
+            className: sectionAttrs.className || '',
+            getAttribute: function(k) {{ return sectionAttrs[k] || null; }}
+          }};
+        }},
+        addEventListener: function(ev, fn) {{ listeners[ev] = fn; }},
+        triggerClick: function() {{
+          var evt = {{ target: this }};
+          if (listeners.click) listeners.click.call(this, evt);
+          if (docClick) docClick(evt);
+        }}
+      }};
+    }}
+    var raceEndureEl = makeEl({{
+      'data-cta': 'endure_plan',
+      'data-ga': 'endure_plan_click',
+      'data-ga-surface': 'race-page',
+      'data-ga-race': 'alpe-dhuzes',
+      'data-ga-label': 'race_page_alpe-dhuzes',
+      'href': 'https://endurelabs.app/sign-up?race=alpe-dhuzes&utm_medium=race-page'
+    }}, 'TRAIN FOR THIS RACE IN ENDURE ->', {{'data-measure-section': 'custom-plan', className: 'rl-approved-section rl-offer'}});
+    var stickyEndureEl = makeEl({{
+      'data-cta': 'endure_plan',
+      'data-ga': 'endure_plan_click',
+      'data-ga-surface': 'sticky-bar',
+      'data-ga-race': 'alpe-dhuzes',
+      'data-ga-label': 'sticky_bar_alpe-dhuzes',
+      'href': 'https://endurelabs.app/sign-up?race=alpe-dhuzes&utm_medium=sticky-bar'
+    }}, 'TRAIN FOR THIS RACE IN ENDURE', {{id: 'rl-sticky-cta', className: 'rl-sticky-cta'}});
+    var footerEndureEl = makeEl({{
+      'data-ga': 'endure_plan_click',
+      'data-ga-surface': 'site-footer',
+      'data-ga-race': '',
+      'data-ga-label': 'site_footer',
+      'href': 'https://endurelabs.app/sign-up?discipline=road&utm_source=roadie-labs&utm_medium=site-footer&utm_campaign=endure_plan'
+    }}, 'Try Endure for 14 days', null);
+    global.document = {{
+      cookie: '',
+      getElementById: function() {{ return null; }},
+      querySelector: function(sel) {{
+        if (sel === '.rl-neo-brutalist-page' || sel === '[data-race-slug]') {{
+          return {{ getAttribute: function(k) {{ return k === 'data-race-slug' ? 'alpe-dhuzes' : 'spine-v2-approved'; }} }};
+        }}
+        return null;
+      }},
+      querySelectorAll: function() {{ return [raceEndureEl, stickyEndureEl]; }},
+      addEventListener: function(ev, fn) {{ if (ev === 'click') docClick = fn; }}
+    }};
+    {inline_handler}
+    {banner_js}
+    raceEndureEl.triggerClick();
+    stickyEndureEl.triggerClick();
+    footerEndureEl.triggerClick();
+    process.stdout.write(JSON.stringify(events));
+    """
+    proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 0, proc.stderr
+    events = json.loads(proc.stdout)
+    endure_events = [e for e in events if e["name"] == "endure_plan_click"]
+    assert len(endure_events) == 3, f"Expected 3 endure_plan_click events (no double-fire), got {events}"
+    assert endure_events[0]["params"]["brand"] == "roadie-labs"
+    assert endure_events[0]["params"]["surface"] == "race-page"
+    assert endure_events[0]["params"]["race_slug"] == "alpe-dhuzes"
+    assert endure_events[0]["params"]["discipline"] == "road"
+    assert endure_events[1]["params"]["surface"] == "sticky-bar"
+    assert endure_events[1]["params"]["race_slug"] == "alpe-dhuzes"
+    assert endure_events[2]["params"]["brand"] == "roadie-labs"
+    assert endure_events[2]["params"]["surface"] == "site-footer"
+    assert endure_events[2]["params"]["race_slug"] == ""
+    assert endure_events[2]["params"]["discipline"] == "road"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
@@ -375,11 +508,15 @@ def test_cookie_consent_attaches_global_data_ga_delegated_listener():
     function clickTarget(attrs) {{
       docClick({{ target: {{ closest: function(sel) {{
         if (sel !== '[data-ga]') return null;
-        return {{ getAttribute: function(k) {{ return attrs[k] || null; }} }};
+        return {{ getAttribute: function(k) {{ return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; }} }};
       }} }} }});
     }}
-    clickTarget({{ 'data-ga': 'endure_trial_click', 'data-ga-label': 'site_footer', 'href': 'https://endurelabs.app/sign-up' }});
-    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-label': 'tier_hub_tier-1', 'href': 'https://endurelabs.app/sign-up?utm_medium=tier-hub' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'site-footer', 'data-ga-race': '', 'data-ga-label': 'site_footer', 'href': 'https://endurelabs.app/sign-up?utm_medium=site-footer' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'prep-kit', 'data-ga-race': 'alpe-dhuzes', 'data-ga-label': 'prep_kit_alpe-dhuzes', 'href': 'https://endurelabs.app/sign-up?race=alpe-dhuzes&utm_medium=prep-kit' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'prep-kit', 'data-ga-race': 'gfny-miami', 'data-ga-label': 'prep_kit_gfny-miami', 'href': 'https://endurelabs.app/sign-up?discipline=road&utm_medium=prep-kit' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'tier-hub', 'data-ga-race': '', 'data-ga-label': 'tier_hub_tier-1', 'href': 'https://endurelabs.app/sign-up?utm_medium=tier-hub' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'state-hub', 'data-ga-race': '', 'data-ga-label': 'state_hub_colorado', 'href': 'https://endurelabs.app/sign-up?utm_medium=state-hub' }});
+    clickTarget({{ 'data-ga': 'endure_plan_click', 'data-ga-surface': 'calendar', 'data-ga-race': '', 'data-ga-label': 'calendar_2027', 'href': 'https://endurelabs.app/sign-up?utm_medium=calendar' }});
     clickTarget({{ 'data-ga': 'subscribe_click', 'data-ga-label': 'mega_footer' }});
     process.stdout.write(JSON.stringify(events));
     """
@@ -387,10 +524,78 @@ def test_cookie_consent_attaches_global_data_ga_delegated_listener():
     assert proc.returncode == 0, proc.stderr
     events = json.loads(proc.stdout)
     assert [e["name"] for e in events] == [
-        "endure_trial_click",
+        "endure_plan_click",
+        "endure_plan_click",
+        "endure_plan_click",
+        "endure_plan_click",
+        "endure_plan_click",
         "endure_plan_click",
         "subscribe_click",
     ]
-    assert events[0]["params"]["event_label"] == "site_footer"
-    assert events[1]["params"]["event_label"] == "tier_hub_tier-1"
-    assert events[2]["params"]["event_label"] == "mega_footer"
+    expected = [
+        ("site-footer", "", "site_footer"),
+        ("prep-kit", "alpe-dhuzes", "prep_kit_alpe-dhuzes"),
+        ("prep-kit", "gfny-miami", "prep_kit_gfny-miami"),
+        ("tier-hub", "", "tier_hub_tier-1"),
+        ("state-hub", "", "state_hub_colorado"),
+        ("calendar", "", "calendar_2027"),
+    ]
+    for ev, (surf, slug, label) in zip(events[:6], expected):
+        assert ev["params"]["brand"] == "roadie-labs"
+        assert ev["params"]["surface"] == surf
+        assert ev["params"]["race_slug"] == slug
+        assert ev["params"]["discipline"] == "road"
+        assert ev["params"]["event_label"] == label
+    assert events[6]["params"]["event_label"] == "mega_footer"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_homepage_ga4_handler_emits_full_endure_plan_click_payload():
+    homepage_js = hp.build_homepage_js()
+    m = re.search(r"// GA4 event tracking\n(.*?)// Scroll progress", homepage_js, re.S)
+    assert m, "GA4 event tracking block not found in build_homepage_js()"
+    ga_js = m.group(1)
+
+    node_script = f"""
+    var events = [];
+    global.window = {{}};
+    global.gtag = function(cmd, name, params) {{ events.push({{cmd: cmd, name: name, params: params}}); }};
+    function makeEl(attrs) {{
+      var listeners = {{}};
+      return {{
+        getAttribute: function(k) {{ return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; }},
+        addEventListener: function(ev, fn) {{ listeners[ev] = fn; }},
+        click: function() {{ if (listeners.click) listeners.click.call(this); }}
+      }};
+    }}
+    var footerEndure = makeEl({{
+      'data-ga': 'endure_plan_click',
+      'data-ga-surface': 'site-footer',
+      'data-ga-race': '',
+      'data-ga-label': 'site_footer',
+      'href': {json.dumps(endure_offer.SIGNUP_URL)}
+    }});
+    var subscribeBtn = makeEl({{ 'data-ga': 'subscribe_click', 'data-ga-label': 'mega_footer' }});
+    global.document = {{
+      querySelectorAll: function(sel) {{ return sel === '[data-ga]' ? [footerEndure, subscribeBtn] : []; }}
+    }};
+    {ga_js}
+    footerEndure.click();
+    subscribeBtn.click();
+    process.stdout.write(JSON.stringify({{delegated: global.window.__rlGaDelegated, events: events}}));
+    """
+    proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, timeout=10)
+    assert proc.returncode == 0, proc.stderr
+    payload = json.loads(proc.stdout)
+    assert payload["delegated"] is True
+    events = payload["events"]
+    assert [e["name"] for e in events] == ["endure_plan_click", "subscribe_click"]
+    assert events[0]["params"] == {
+        "event_label": "site_footer",
+        "link_url": endure_offer.SIGNUP_URL,
+        "brand": "roadie-labs",
+        "surface": "site-footer",
+        "race_slug": "",
+        "discipline": "road",
+    }
+    assert events[1]["params"] == {"event_label": "mega_footer"}

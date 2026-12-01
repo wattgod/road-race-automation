@@ -4,8 +4,9 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 SIGNUP_URL = "https://endurelabs.app/sign-up?" + urlencode({
-    "utm_source": "roadie-labs", "utm_medium": "referral",
-    "utm_campaign": "endure_trial", "utm_content": "site_footer",
+    "discipline": "road", "utm_source": "roadie-labs",
+    "utm_medium": "site-footer", "utm_campaign": "endure_plan",
+    "utm_content": "site_footer",
 })
 
 def get_endure_offer_html() -> str:
@@ -21,7 +22,7 @@ def get_endure_offer_html() -> str:
 </style>
 <h4>ENDURE</h4>
 <p>Your training, in one place.</p>
-<nav aria-label="Endure"><a href="{SIGNUP_URL.replace('&', '&amp;')}" data-ga="endure_trial_click" data-ga-label="site_footer">Try Endure for 14 days</a><a href="https://endurelabs.app/help">Endure Help Center</a></nav>
+<nav aria-label="Endure"><a href="{SIGNUP_URL.replace('&', '&amp;')}" data-ga="endure_plan_click" data-ga-surface="site-footer" data-ga-race="" data-ga-label="site_footer">Try Endure for 14 days</a><a href="https://endurelabs.app/help">Endure Help Center</a></nav>
 <p class="endure-trial-terms">14 days free. Card required. Then your selected plan bills automatically unless you cancel. Cancel online before your trial ends to avoid a charge. Available to eligible new subscribers.</p>
 </aside>'''
 
@@ -94,7 +95,7 @@ def _is_eligible_road_race(race: dict) -> bool:
 
 def endure_signup_url(
     *,
-    medium: str = "referral",
+    medium: str = "site-footer",
     campaign: str = "endure_plan",
     content: "str | None" = None,
 ) -> str:

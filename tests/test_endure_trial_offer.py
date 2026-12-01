@@ -14,15 +14,20 @@ def test_signup_has_source_campaign_and_no_entitlement_bypass():
     assert url.scheme == "https" and url.netloc == "endurelabs.app"
     assert url.path == "/sign-up"
     query = parse_qs(url.query)
-    assert query["utm_campaign"] == ["endure_trial"]
-    assert query["utm_medium"] == ["referral"]
-    assert set(query) == {"utm_source", "utm_medium", "utm_campaign", "utm_content"}
+    assert query["discipline"] == ["road"]
+    assert query["utm_source"] == ["roadie-labs"]
+    assert query["utm_campaign"] == ["endure_plan"]
+    assert query["utm_medium"] == ["site-footer"]
+    assert query["utm_content"] == ["site_footer"]
+    assert set(query) == {"discipline", "utm_source", "utm_medium", "utm_campaign", "utm_content"}
 
 def test_offer_discloses_card_conversion_cancellation_and_eligibility():
     text = offer.get_endure_offer_html()
     for disclosure in ["Card required.", "bills automatically unless you cancel", "Cancel online", "eligible new subscribers", "https://endurelabs.app/help"]:
         assert disclosure in text
     assert 'aria-label="Endure training app"' in text
+    assert 'data-ga="endure_plan_click"' in text
+    assert 'data-ga-surface="site-footer"' in text
     assert "min-height:44px" in text
     assert "focus-visible" in text
     assert "&amp;utm_medium" in text
