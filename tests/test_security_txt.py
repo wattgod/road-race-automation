@@ -19,7 +19,7 @@ def _fields(text):
 def test_required_fields_and_expiry_one_year_out():
     fields = _fields(sec.build_security_txt(date(2026, 11, 15)))
     assert fields == {
-        "Contact": "mailto:gravelgodcoaching@gmail.com",
+        "Contact": "mailto:coach@roadielabs.com",
         "Expires": "2027-11-15T00:00:00Z",
         "Preferred-Languages": "en",
         "Canonical": "https://roadielabs.com/.well-known/security.txt",
@@ -33,6 +33,8 @@ def test_leap_day_expiry():
 def test_tracked_copy_is_well_formed():
     fields = _fields((ROOT / "web" / ".well-known" / "security.txt").read_text())
     assert set(fields) == {"Contact", "Expires", "Preferred-Languages", "Canonical"}
+    assert fields["Contact"] == "mailto:coach@roadielabs.com"
+    assert "gravelgodcoaching@gmail.com" not in fields["Contact"]
 
 
 def test_sync_llms_txt_uploads_security_txt(monkeypatch, tmp_path):

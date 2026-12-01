@@ -16,7 +16,8 @@ def _index():
 
 def test_contact_is_matti_address_not_matt():
     text = g.generate_llms_txt(_index())
-    assert "Email: gravelgodcoaching@gmail.com" in text
+    assert "Email: coach@roadielabs.com" in text
+    assert "gravelgodcoaching@gmail.com" not in text
     assert "matt@" not in text.lower()
 
 

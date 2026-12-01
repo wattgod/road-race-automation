@@ -23,7 +23,7 @@ INDEX_FILE = PROJECT_ROOT / "web" / "race-index.json"
 RACE_DATA_DIR = PROJECT_ROOT / "race-data"
 OUTPUT_DIR = PROJECT_ROOT / "web"
 SITE_URL = "https://roadielabs.com"
-CONTACT_EMAIL = "gravelgodcoaching@gmail.com"
+CONTACT_EMAIL = "coach@roadielabs.com"
 # A real Roadie Labs race whose Markdown mirror is published. The example line
 # is only written when this slug is in the race index being rendered.
 EXAMPLE_SLUG = "gran-fondo-utah"

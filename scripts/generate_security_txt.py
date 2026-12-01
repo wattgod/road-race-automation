@@ -15,7 +15,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = PROJECT_ROOT / "web" / ".well-known" / "security.txt"
 
-CONTACT = "mailto:gravelgodcoaching@gmail.com"
+CONTACT = "mailto:coach@roadielabs.com"
 CANONICAL = "https://roadielabs.com/.well-known/security.txt"
 
 

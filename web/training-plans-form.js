@@ -2,12 +2,12 @@
   if (window.__ggTrainingFormLoaded) return;
   window.__ggTrainingFormLoaded = true;
 
-  // Per-brand overrides — this file is shared verbatim between
-  // gravelgodcycling.com and roadielabs.com. The page may set
-  // window.__TP_FORM_CONFIG before loading this script; defaults are gravel.
+  // Per-brand overrides — this file is shared across Roadie Labs and sister
+  // properties. The page may set window.__TP_FORM_CONFIG before loading this
+  // script; defaults target Roadie Labs.
   var BRAND_CFG = window.__TP_FORM_CONFIG || {};
-  var RACE_PLACEHOLDER = BRAND_CFG.racePlaceholder || 'e.g., Unbound 200';
-  var FORM_SOURCE = BRAND_CFG.source || 'gravelgodcycling.com/training-plans/questionnaire';
+  var RACE_PLACEHOLDER = BRAND_CFG.racePlaceholder || 'e.g., Maratona dles Dolomites';
+  var FORM_SOURCE = BRAND_CFG.source || 'roadielabs.com/questionnaire';
   var SHOW_ROAD_FIELDS = BRAND_CFG.showRoadFields === true;
 
   var API_BASE = 'https://athlete-custom-training-plan-pipeline-production.up.railway.app/api';

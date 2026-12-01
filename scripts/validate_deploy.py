@@ -100,7 +100,6 @@ def check_key_pages(v):
     pages = [
         ("/", "Homepage"),
         ("/gravel-races/", "Race search page"),
-        ("/guide/", "Training guide"),
         ("/race/methodology/", "Methodology page"),
         ("/about/", "About page"),
         ("/coaching/", "Coaching page"),
@@ -170,7 +169,8 @@ def check_redirects(v):
     # Just test a few key ones — use validate_redirects.py for full check
     test_pairs = [
         ("/page/2/", "/"),
-        ("/guide.html", "/guide/"),
+        ("/guide.html", "/training-plans/"),
+        ("/guide/", "/training-plans/"),
         ("/race/", "/gravel-races/"),
         ("/barry-roubaix-race-guide/", "/race/barry-roubaix/"),
         ("/belgian-waffle-ride/", "/race/bwr-california/"),
@@ -696,42 +696,6 @@ def check_legal_pages(v):
                     "Found indexOf — must use regex pattern")
 
 
-def check_guide_cluster(v):
-    """Verify guide cluster pages (pillar + 8 chapters) are deployed."""
-    print("\n[Guide Cluster]")
-    guide_pages = [
-        ("/guide/", "Guide pillar"),
-        ("/guide/what-is-gravel-racing/", "Ch 1: What Is Gravel Racing"),
-        ("/guide/race-selection/", "Ch 2: Race Selection"),
-        ("/guide/training-fundamentals/", "Ch 3: Training Fundamentals"),
-        ("/guide/workout-execution/", "Ch 4: Workout Execution"),
-        ("/guide/nutrition-fueling/", "Ch 5: Nutrition & Fueling"),
-        ("/guide/mental-training-race-tactics/", "Ch 6: Mental Training"),
-        ("/guide/race-week/", "Ch 7: Race Week"),
-        ("/guide/post-race/", "Ch 8: Post-Race"),
-        ("/guide/race-prep-configurator/", "Race Prep Configurator"),
-    ]
-    for path, name in guide_pages:
-        code = curl_status(f"{BASE_URL}{path}")
-        v.check(code == "200", f"{name} ({path})", f"HTTP {code}")
-
-    # Spot-check SEO elements on pillar
-    body = curl_body(f"{BASE_URL}/guide/")
-    if body:
-        v.check("application/ld+json" in body, "Guide pillar has JSON-LD", "Missing JSON-LD")
-        v.check("canonical" in body.lower(), "Guide pillar has canonical", "Missing canonical")
-        v.check("rl-site-header" in body, "Guide pillar has site header", "Missing header")
-        v.check("rl-mega-footer" in body, "Guide pillar has mega footer", "Missing footer")
-
-    # Spot-check a chapter page
-    ch_body = curl_body(f"{BASE_URL}/guide/training-fundamentals/")
-    if ch_body:
-        v.check("application/ld+json" in ch_body, "Chapter page has JSON-LD", "Missing JSON-LD")
-        v.check("canonical" in ch_body.lower(), "Chapter page has canonical", "Missing canonical")
-        v.check("breadcrumb" in ch_body.lower() or "BreadcrumbList" in ch_body,
-                "Chapter page has breadcrumb", "Missing breadcrumb")
-
-
 def check_series_hubs(v):
     """Verify series hub pages are deployed and accessible."""
     print("\n[Series Hubs]")
@@ -770,7 +734,6 @@ def main():
     check_coaching_apply(v)
     check_success_pages(v)
     check_series_hubs(v)
-    check_guide_cluster(v)
     check_insights(v)
     check_whitepaper(v)
     check_legal_pages(v)

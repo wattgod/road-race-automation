@@ -8,7 +8,7 @@ nothing to report and --only-if-findings is set, it sends nothing.
 
 Env (.env or environment):
     RESEND_API_KEY   required — your Resend key
-    DIGEST_TO        recipient (default: gravelgodcoaching@gmail.com)
+    DIGEST_TO        recipient (default: coach@roadielabs.com)
     DIGEST_FROM      sender    (default: immune@roadielabs.com — must be a Resend-verified domain)
 
 Usage:
@@ -141,7 +141,7 @@ def main() -> int:
         print("RESEND_API_KEY not set — printing digest instead of sending.\n", file=sys.stderr)
         print(subject + "\n" + text)
         return 0
-    to = os.environ.get("DIGEST_TO", "gravelgodcoaching@gmail.com")
+    to = os.environ.get("DIGEST_TO", "coach@roadielabs.com")
     sender = os.environ.get("DIGEST_FROM", "immune@roadielabs.com")
     resp = requests.post(
         "https://api.resend.com/emails",
