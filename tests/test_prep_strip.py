@@ -101,7 +101,8 @@ class TestDateDegradation:
     def test_generic_price_copy_without_js(self, packed_slug):
         """Server-rendered CTA must be safe even if JS never runs."""
         html = build_prep_strip(_rd(slug=packed_slug))
-        assert "$49.99 / FOUR WEEKS" in html
+        assert "$24/MO" in html
+        assert "$49.99" not in html
 
     def test_past_date_guard_in_js(self):
         """JS must bail (keep generic copy) for past/imminent dates —
@@ -119,7 +120,8 @@ class TestSafety:
     def test_cta_links(self, packed_slug):
         html = build_prep_strip(_rd(slug=packed_slug))
         assert 'href="#train-for-race"' in html
-        assert f"questionnaire/?race={packed_slug}" in html
+        assert "https://endurelabs.app/sign-up?" in html
+        assert f"race={packed_slug}" in html
 
     def test_race_name_escaped(self, packed_slug):
         rd = _rd(slug=packed_slug)

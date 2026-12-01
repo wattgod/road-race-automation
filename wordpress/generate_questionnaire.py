@@ -36,6 +36,7 @@ from brand_tokens import get_ab_head_snippet, get_ga4_head_snippet, get_preload_
 from shared_footer import get_mega_footer_html
 from shared_header import get_site_header_html
 from cookie_consent import get_consent_banner_html
+from endure_offer import ENDURE_ANNUAL_PRICE, ENDURE_PRICE_SHORT, ENDURE_TERMS_SHORT, endure_signup_url
 from plan_offer import PRICE_LINE, REFUND_WINDOW_DAYS
 
 OUTPUT_DIR = Path(__file__).parent / "output"
@@ -575,16 +576,17 @@ def build_form_html() -> str:
     """The questionnaire form markup — gg-* IDs/names are the JS contract."""
     return '''
   <div class="tp-questionnaire-hero">
-    <h1>Build Your Plan</h1>
-    <p>Allow five minutes and be thorough. I look over every block of your
-    plan before it goes on your TrainingPeaks calendar.</p>
+    <h1>Start Your Road Plan in Endure Labs</h1>
+    <p>Adaptive road cycling plans built around your race, your weekly hours, and your current fitness &mdash; ''' + ENDURE_PRICE_SHORT + ''' after a 14-day free trial (or ''' + ENDURE_ANNUAL_PRICE + ''').</p>
+    <p style="margin-top:1rem;"><a id="rl-endure-handoff-btn" href="''' + endure_signup_url(medium="questionnaire", content="questionnaire_hero") + '''" class="gg-submit-btn" style="display:inline-block;width:auto;padding:0.9rem 1.8rem;text-decoration:none;" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="questionnaire" data-ga-race="" data-ga-label="questionnaire_hero">Start Free 14-Day Trial in Endure &rarr;</a></p>
+    <p style="margin-top:0.75rem;font-size:0.8rem;">''' + ENDURE_TERMS_SHORT + ''' Existing 4-week custom plan subscriber? <a href="/plan/manage">Manage your plan here</a>.</p>
   </div>
 
   <div class="gg-form-container">
     <div class="gg-form-header">
-      <span class="gg-form-badge">Custom Training Plan</span>
-      <h2>Build Your Plan</h2>
-      <p>Fill out this form and pay securely via Stripe: ''' + PRICE_LINE + ''', one 4-week block at a time, until race week. Block 1 goes on your TrainingPeaks calendar within 24 hours of your payment or of you connecting TrainingPeaks, whichever is later.</p>
+      <span class="gg-form-badge">Endure Labs &times; Roadie Labs</span>
+      <h2>Train in Endure Labs (''' + ENDURE_PRICE_SHORT + ''')</h2>
+      <p>New training plans now run in Endure Labs (14 days free, then ''' + ENDURE_PRICE_SHORT + ''' or ''' + ENDURE_ANNUAL_PRICE + '''). Start above, or manage an existing 4-week custom plan at <a href="/plan/manage">/plan/manage</a>.</p>
     </div>
 
     <form id="gg-training-form">

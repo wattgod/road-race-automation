@@ -36,6 +36,14 @@ from brand_tokens import (
 from shared_header import get_site_header_html, get_site_header_css
 from shared_footer import get_mega_footer_css, get_mega_footer_html
 from cookie_consent import get_consent_banner_html
+from endure_offer import (
+    ENDURE_CTA_PRICE,
+    ENDURE_PRICE_SHORT,
+    ENDURE_TERMS_SHORT,
+    ENDURE_TRIAL_NOTE,
+    endure_plan_url,
+    endure_signup_url,
+)
 from plan_offer import (CTA_LABEL as PLAN_CTA_LABEL, PRICE_LINE as PLAN_PRICE_LINE,
                         REFUND_WINDOW_DAYS, plan_quote_js)
 from plan_simulator import (get_plan_simulator_css, get_plan_simulator_js,
@@ -220,6 +228,10 @@ def build_hero(rd: dict, pack: dict, *, commerce_blocked: bool = False, block_re
     cd_start, _ = parse_event_dates(vitals.get("date_specific", ""))
     date_attr = f' data-race-date="{esc(cd_start)}"' if cd_start else ""
 
+    endure_href = (
+        endure_plan_url(rd, medium="training-plan-page")
+        or endure_signup_url(medium="training-plan-page", content=slug, race=slug)
+    )
     return f'''<section class="rl-tpp-hero"{date_attr} id="tpp-hero">
   <p class="rl-tpp-kicker">TRAINING PLAN</p>
   <h1>How to Train for {esc(name)}</h1>
@@ -227,9 +239,9 @@ def build_hero(rd: dict, pack: dict, *, commerce_blocked: bool = False, block_re
   <p class="rl-tpp-lede">This is what {esc(name)} actually asks of you &mdash;
   from the same data behind our rating. The whole preparation picture is on
   this page, free. If you want it built around your hours, your schedule,
-  and your fitness, that&rsquo;s what the custom plan is for.</p>
+  and your fitness, train for it in Endure Labs.</p>
   <div class="rl-tpp-hero-cta">
-    <a href="{QUESTIONNAIRE_URL}?race={esc(slug)}" class="rl-btn" data-cta="tpp_hero_build" id="rl-tpp-hero-cta">{PLAN_CTA_LABEL}</a>
+    <a href="{esc(endure_href)}" class="rl-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{esc(slug)}" data-ga-label="tpp_hero_{esc(slug)}" id="rl-tpp-hero-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
     <span class="rl-tpp-countdown" id="rl-tpp-countdown"></span>
   </div>
 </section>'''
@@ -482,37 +494,40 @@ def build_faq(rd: dict, pack: dict) -> tuple[str, list]:
 def build_cta(rd: dict) -> str:
     name = esc(rd["name"])
     slug = esc(rd["slug"])
+    endure_href = (
+        endure_plan_url(rd, medium="training-plan-page")
+        or endure_signup_url(medium="training-plan-page", content=rd["slug"], race=rd["slug"])
+    )
     return f'''<section class="rl-tpp-section rl-tpp-cta-section" id="get-plan">
   <h2>Everything above, built around your life.</h2>
   <p>The free version of preparing for {name} is this page plus the
   <a href="/race/{slug}/prep-kit/" data-cta="tpp_cta_kit">prep kit</a>.
-  The custom version is a plan built from your hours, your schedule, your
-  fitness markers, and this exact course, on your TrainingPeaks calendar one
-  4-week block at a time. I look over every block before it goes on your
-  calendar.</p>
+  Endure Labs builds an adaptive plan from your hours, your schedule, your
+  fitness markers, and this exact course &mdash; then adjusts the week as you
+  respond to the work.</p>
   <div class="rl-tpp-cta-row">
-    <a href="{QUESTIONNAIRE_URL}?race={slug}" class="rl-btn" data-cta="tpp_footer_build" id="rl-tpp-footer-cta">{PLAN_CTA_LABEL}</a>
+    <a href="{esc(endure_href)}" class="rl-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="training-plan-page" data-ga-race="{slug}" data-ga-label="tpp_footer_{slug}" id="rl-tpp-footer-cta">TRAIN IN ENDURE &mdash; {ENDURE_CTA_PRICE}</a>
     <a href="/race/{slug}/" class="rl-btn rl-btn--outline" data-cta="tpp_race_page">READ THE {name.upper()} REVIEW</a>
   </div>
-  <p class="rl-tpp-guarantee">{PLAN_PRICE_LINE}, ending after race week.
-  Cancel any time from your
-  plan page; within {REFUND_WINDOW_DAYS} days of your first payment that comes
-  with a full refund.</p>
+  <p class="rl-tpp-guarantee">{esc(ENDURE_TERMS_SHORT)}</p>
 </section>'''
 
 
 def build_custom_plan_preview(rd: dict, pack: dict) -> str:
-    """Render the contract-backed TrainingPeaks calendar simulator."""
+    """Render the contract-backed calendar simulator."""
+    endure_href = (
+        endure_plan_url(rd, medium="training-plan-simulator")
+        or endure_signup_url(medium="training-plan-simulator", content=rd["slug"], race=rd["slug"])
+    )
     return render_plan_simulator(
         brand="roadie_labs",
         race=rd,
         demands=pack.get("demands") or {},
         event_format=classify_road_event_format(rd),
-        questionnaire_url=f"{QUESTIONNAIRE_URL}?race={esc(rd['slug'])}",
-        heading=f"See your {rd['name']} week before you buy.",
-        lede=("Choose the week you actually have. The current plan engine "
-              "uses those constraints and this race's demand profile to "
-              "build a real calendar preview beside them."),
+        questionnaire_url=endure_href,
+        heading=f"See your {rd['name']} week before you start.",
+        lede=("Choose the week you actually have. Preview how your training week "
+              "shapes around this race's demands before starting your 14-day free trial in Endure Labs."),
     )
 
 
@@ -669,7 +684,7 @@ def generate_page(rd: dict, pack: dict) -> str:
     else:
         meta = (f"How to train for {name}: demand profile, key workouts, "
                 f"12-16 week timeline, and fueling math — from the race data "
-                f"behind our rating. Custom plans: {PLAN_PRICE_LINE} until race week.")
+                f"behind our rating. Train in Endure Labs for {ENDURE_PRICE_SHORT} (14 days free).")
     robots_tag = '\n  <meta name="robots" content="noindex, follow">' if skip_in_batch else ""
 
     return f'''<!DOCTYPE html>

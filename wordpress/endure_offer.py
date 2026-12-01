@@ -28,6 +28,15 @@ def get_endure_offer_html() -> str:
 
 
 ENDURE_RACE_CTA = "Train for this race in Endure"
+ENDURE_PRICE_SHORT = "$24/mo"
+ENDURE_PRICE_LINE = "$24/month"
+ENDURE_ANNUAL_PRICE = "$199/yr"
+ENDURE_CTA_PRICE = "$24/MO"
+ENDURE_TRIAL_NOTE = "14-day free trial \u00b7 $24/mo after (or $199/yr)"
+ENDURE_TERMS_SHORT = (
+    "14-day free trial, then $24/mo (or $199/yr). Card required. "
+    "Cancel before the trial ends to avoid a charge."
+)
 ENDURE_PLAN_COPY = "Or train in Endure: $24/month, 14 days free"
 
 _EXCLUDED_ELIGIBILITY = frozenset({"defunct", "cancelled"})
@@ -98,6 +107,7 @@ def endure_signup_url(
     medium: str = "site-footer",
     campaign: str = "endure_plan",
     content: "str | None" = None,
+    race: "str | None" = None,
 ) -> str:
     """Generic road Endure sign-up link with Roadie Labs UTM attribution."""
     params = {
@@ -108,6 +118,10 @@ def endure_signup_url(
     }
     if content:
         params["utm_content"] = content
+    if race:
+        clean_slug = re.sub(r"[^a-z0-9-]", "", str(race).strip().lower())
+        if clean_slug:
+            params["race"] = clean_slug
     return "https://endurelabs.app/sign-up?" + urlencode(params)
 
 
