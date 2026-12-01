@@ -2079,7 +2079,7 @@ def build_pk_footer_cta(rd: dict) -> str:
          structured workouts, fueling targets, and course-matched pacing &mdash;
          $24/month, 14 days free.</p>
       <div class="rl-pk-footer-buttons">
-        <a href="{esc(endure_href)}" class="rl-pk-btn rl-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-label="prep_kit_{slug}">{esc(ENDURE_RACE_CTA.upper())}</a>
+        <a href="{esc(endure_href)}" class="rl-pk-btn rl-pk-btn--primary" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="prep-kit" data-ga-race="{slug}" data-ga-label="prep_kit_{slug}">{esc(ENDURE_RACE_CTA.upper())}</a>
         <a href="{esc(COACHING_URL)}" class="rl-pk-btn rl-pk-btn--secondary" data-cta="coaching" data-ga="coaching_cta_click" data-ga-label="prep_kit_{slug}">1:1 COACHING</a>
       </div>
       <p class="rl-pk-footer-back">

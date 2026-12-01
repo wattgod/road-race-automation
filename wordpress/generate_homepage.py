@@ -1529,9 +1529,28 @@ document.querySelectorAll('[data-ga]').forEach(function(el) {
   el.addEventListener('click', function() {
     var event_name = el.getAttribute('data-ga');
     var label = el.getAttribute('data-ga-label') || '';
-    if (typeof gtag === 'function') {
-      gtag('event', event_name, { event_label: label });
+    if (!event_name || typeof gtag !== 'function') return;
+    var params = { event_label: label };
+    var href = el.getAttribute('href');
+    if (href) params.link_url = href;
+    if (event_name === 'endure_plan_click' || event_name === 'endure_trial_click') {
+      var surf = el.getAttribute('data-ga-surface');
+      if (!surf && href) {
+        var um = href.match(/[?&]utm_medium=([^&#]+)/);
+        if (um) surf = decodeURIComponent(um[1]);
+      }
+      if (!surf && label === 'site_footer') surf = 'site-footer';
+      var slug = el.getAttribute('data-ga-race');
+      if (slug == null) {
+        var rm = href ? href.match(/[?&]race=([^&#]+)/) : null;
+        slug = rm ? decodeURIComponent(rm[1]) : '';
+      }
+      params.brand = 'roadie-labs';
+      params.surface = surf || '';
+      params.race_slug = slug || '';
+      params.discipline = 'road';
     }
+    gtag('event', event_name, params);
   });
 });
 

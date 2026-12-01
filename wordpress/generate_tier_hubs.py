@@ -536,7 +536,7 @@ def build_hub_page(tier: int, races: list, all_races: list) -> str:
   <section class="rl-hub-cta">
     <h2>Train for a Tier {tier} Race in Endure</h2>
     <p>Pick your target event and build structured road training around your race date, climbing profile, and weekly hours.</p>
-    <a href="{esc(endure_signup_url(medium='tier-hub', content=meta['slug']))}" class="rl-hub-cta-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-label="tier_hub_{esc(meta['slug'])}">Start 14-Day Free Trial &rarr;</a>
+    <a href="{esc(endure_signup_url(medium='tier-hub', content=meta['slug']))}" class="rl-hub-cta-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="tier-hub" data-ga-race="" data-ga-label="tier_hub_{esc(meta['slug'])}">Start 14-Day Free Trial &rarr;</a>
     <p class="rl-hub-cta-terms">$24/month after 14 days free. Card required. Cancel online before your trial ends to avoid a charge.</p>
   </section>
 

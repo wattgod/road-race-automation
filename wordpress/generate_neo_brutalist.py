@@ -1313,11 +1313,12 @@ def build_accordion_html(dims: list, explanations: dict, idx_offset: int = 0) ->
 def build_sticky_cta(race_name: str, slug: str = "", endure_href: Optional[str] = None) -> str:
     """Build lightweight sticky bottom CTA bar HTML pointing to Endure."""
     cta_href = endure_href or endure_signup_url(medium="sticky-bar", content=slug or None)
+    ga_label = f"sticky_bar_{slug}" if slug else "sticky_bar"
     return f'''<div class="rl-sticky-cta" id="rl-sticky-cta">
   <div class="rl-sticky-cta-inner">
     <span class="rl-sticky-cta-name">{esc(race_name)}</span>
     <div style="display:flex;align-items:center;gap:12px">
-      <a href="{esc(cta_href)}" class="rl-btn" id="rl-sticky-cta-link" data-cta="endure_plan" data-endure-plan><span id="rl-sticky-cta-text">{esc(ENDURE_RACE_CTA.upper())}</span></a>
+      <a href="{esc(cta_href)}" class="rl-btn" id="rl-sticky-cta-link" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="sticky-bar" data-ga-race="{esc(slug)}" data-ga-label="{esc(ga_label)}" data-endure-plan><span id="rl-sticky-cta-text">{esc(ENDURE_RACE_CTA.upper())}</span></a>
       <button type="button" class="rl-sticky-dismiss" aria-label="Dismiss">&times;</button>
     </div>
   </div>
@@ -1833,7 +1834,7 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
   var raceSlug = page ? (page.getAttribute('data-race-slug') || '') : '';
   var pageFormat = page ? (page.getAttribute('data-page-format') || '') : '';
   document.querySelectorAll('a[data-cta], a.rl-btn, a.rl-btn--outline, a.rl-prep-kit-link').forEach(function(link) {
-    link.addEventListener('click', function() {
+    link.addEventListener('click', function(e) {
       var text = this.textContent.trim().replace(/\s+/g, ' ');
       var href = this.getAttribute('href') || '';
       var rawCta = (this.getAttribute('data-cta') || '').trim();
@@ -1853,21 +1854,34 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
       var section_id = section
         ? (section.getAttribute('data-measure-section') || section.id || section.className.split(' ')[0])
         : 'unknown';
+      var attrSurface = (this.getAttribute('data-ga-surface') || '').trim();
+      var utmMatch = href.match(/[?&]utm_medium=([^&#]+)/);
+      var surface = attrSurface || (utmMatch ? decodeURIComponent(utmMatch[1]) : '') || (section_id === 'rl-sticky-cta' ? 'sticky-bar' : (section_id === 'custom-plan' ? 'race-page' : section_id));
+      var attrRace = (this.getAttribute('data-ga-race') || '').trim();
+      var clickRaceSlug = attrRace || raceSlug;
 
       // Fire specific conversion events for primary funnel CTAs
       if (cta_type === 'endure_plan') {
+        if (e) {
+          e.__rlEndureClickHandled = true;
+          e.__rlCtaTracked = true;
+        }
         gtag('event', 'endure_plan_click', {
+          brand: 'roadie-labs',
+          surface: surface,
+          race_slug: clickRaceSlug,
+          discipline: 'road',
           cta_text: text.substring(0, 50),
           cta_section: section_id,
-          cta_href: href,
-          race_slug: raceSlug
+          cta_href: href
         });
       } else if (cta_type === 'coaching') {
+        if (e) e.__rlCtaTracked = true;
         gtag('event', 'coaching_cta_click', {
           cta_text: text.substring(0, 50),
           cta_section: section_id,
           cta_href: href,
-          race_slug: raceSlug
+          race_slug: clickRaceSlug
         });
       }
 
@@ -1877,7 +1891,7 @@ document.querySelectorAll('.rl-faq-question').forEach(function(q) {
         cta_text: text.substring(0, 50),
         cta_section: section_id,
         cta_href: href,
-        race_slug: raceSlug,
+        race_slug: clickRaceSlug,
         page_format: pageFormat
       });
     });
@@ -3961,7 +3975,7 @@ def build_custom_plan_offer(rd: dict) -> str:
     <p>{esc(copy)}</p>
   </div>
   <div class="rl-approved-inner rl-offer-action">
-    <a class="rl-plan-cta" href="{esc(endure_href)}" data-cta="endure_plan" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
+    <a class="rl-plan-cta" href="{esc(endure_href)}" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}" data-ga-label="race_page_{esc(rd['slug'])}" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
     <span class="rl-offer-price">$24/MONTH &middot; 14 DAYS FREE</span>
     <span class="rl-offer-terms">14 days free. Card required. Cancel online before your trial ends to avoid a charge.</span>
   </div>
