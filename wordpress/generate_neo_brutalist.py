@@ -5775,9 +5775,6 @@ def build_tire_picks(rd: dict) -> str:
         {"".join(picks_html)}
       </div>
       {split_html}
-      <div class="rl-mt-md">
-        <a href="/race/{esc(slug)}/tires/" class="rl-btn rl-btn--outline">FULL TIRE GUIDE &amp; PRESSURE TABLE</a>
-      </div>
     </div>
   </section>'''
 

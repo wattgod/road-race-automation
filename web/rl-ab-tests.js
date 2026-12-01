@@ -70,7 +70,7 @@
       // Match /index.html to /
       if (p === '/' && path === '/index.html') return true;
       if (p === '/index.html' && path === '/') return true;
-      // Wildcard prefix matching: /race/* matches /race/unbound-200/
+      // Wildcard prefix matching: /race/* matches /race/maratona-dles-dolomites/
       if (p.endsWith('*') && path.startsWith(p.slice(0, -1))) return true;
       // Trailing slash normalization
       if (p.replace(/\/$/, '') === path.replace(/\/$/, '')) return true;

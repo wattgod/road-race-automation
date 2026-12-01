@@ -1882,6 +1882,49 @@ def retire_stale_power_rankings(host, user, port, remote_base, season) -> bool:
     )
 
 
+def is_guide_retirable(htaccess: str, listing) -> bool:
+    """True only when /guide/ and /training-plans/ exist and .htaccess redirects ^guide(/.*)?$."""
+    present = set(listing)
+    if "guide" not in present or "training-plans" not in present:
+        return False
+    return bool(re.search(r"^RewriteRule \^guide\(/\.\*\)\?\$ /training-plans/ \[R=301,", htaccess, re.M))
+
+
+def retire_stale_guide_dir(host, user, port, remote_base) -> bool:
+    """Remove orphaned public_html/guide/ once live .htaccess redirects ^guide(/.*)?$ to /training-plans/.
+
+    SiteGround's nginx serves existing physical files before .htaccess is consulted,
+    so the 301 rule only takes effect after public_html/guide/ is removed.
+    """
+    remote_base = _validate_remote_base(remote_base)
+    ssh_base = ["ssh", "-i", str(SSH_KEY), "-p", port, f"{user}@{host}"]
+    try:
+        listing = subprocess.run(
+            ssh_base + [f"ls -1 {_quote_remote_path(remote_base)}"],
+            check=True, capture_output=True, text=True, timeout=30,
+        ).stdout.split()
+        htaccess = subprocess.run(
+            ssh_base + [f"cat {_quote_remote_path(f'{remote_base}/.htaccess')}"],
+            check=True, capture_output=True, text=True, timeout=30,
+        ).stdout
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+    if "guide" not in set(listing):
+        return True
+    if not is_guide_retirable(htaccess, listing):
+        print("⚠️  Kept /guide/ on the server: live .htaccess lacks ^guide(/.*)?$ -> /training-plans/ or /training-plans/ is missing.")
+        return True
+    try:
+        subprocess.run(
+            ssh_base + [f"rm -rf {_quote_remote_path(f'{remote_base}/guide')}"],
+            check=True, capture_output=True, text=True, timeout=60,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return False
+    print("  Retired stale /guide/ directory from server")
+    return True
+
+
 REDIRECT_BLOCK = """\
 # BEGIN Roadie Labs Redirects
 <IfModule mod_rewrite.c>
@@ -1898,8 +1941,9 @@ RewriteRule ^plan/manage/?$ https://athlete-custom-training-plan-pipeline-produc
 # /page/N/ → / (homepage pagination is meaningless, prevents noindex gap)
 RewriteRule ^page/\\d+/?$ / [R=301,L]
 
-# /guide.html → /guide/ (old URL from search engines / bookmarks)
-RewriteRule ^guide\\.html$ /guide/ [R=301,L]
+# /guide.html & /guide/ → /training-plans/ (guide retired; physical /guide/ dir removed on deploy)
+RewriteRule ^guide\\.html$ /training-plans/ [R=301,L]
+RewriteRule ^guide(/.*)?$ /training-plans/ [R=301,L]
 
 # /race/ directory index → search page (prevents 403)
 RewriteRule ^race/?$ /road-races/ [R=301,L]
@@ -2188,6 +2232,8 @@ def sync_redirects():
             return False
         print("✓ Redirect rules deployed to .htaccess")
         print("  Roadie Labs utility and duplicate-content redirects active (301)")
+        if not retire_stale_guide_dir(host, user, port, REMOTE_BASE):
+            print("⚠️  Warning: could not retire stale /guide/ directory — verify manually")
         return True
     except Exception as e:
         print(f"✗ Failed to upload .htaccess: {e}")

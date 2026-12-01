@@ -168,7 +168,6 @@ function rl_shared_header_html() {
         <a href="<?php echo $base; ?>/training-plans/"<?php echo $aria('products'); ?>>PRODUCTS</a>
         <div class="rl-site-header-dropdown">
           <a href="<?php echo $base; ?>/training-plans/">Custom Training Plans</a>
-          <a href="<?php echo $base; ?>/guide/">Road Cycling Handbook</a>
         </div>
       </div>
       <div class="rl-site-header-item">
