@@ -337,7 +337,7 @@ class TestHowItWorks:
     def test_real_flow(self):
         how = build_how_it_works()
         for bit in ("About 10 min", "2 business days", "your first 4 weeks and the $99 setup fee",
-                    "set up on TrainingPeaks"):
+                    "set up in Endure Labs"):
             assert bit in how
 
 
@@ -823,6 +823,17 @@ class TestRequiredContent:
         for sid in SECTION_IDS:
             assert f'id="{sid}"' in coaching_html
 
+    def test_endure_included_mid_anchor_and_consult_bridge(self, coaching_html):
+        assert "Endure Labs included" in coaching_html
+        assert "includes Endure Labs" in coaching_html
+        assert "TrainingPeaks Premium" not in coaching_html
+        assert "Most athletes" in coaching_html
+        assert "rl-coach-is-anchor" in coaching_html
+        assert "/consulting/" in coaching_html
+        assert "$150" in coaching_html
+        assert "$51" in coaching_html
+        assert "within 14 days" in coaching_html
+
 
 # ── Cross-Brand Leakage ──────────────────────────────────────
 
@@ -861,7 +872,7 @@ class TestApplyPage:
         assert 'option value="min"' in selector
         assert 'option value="mid"' in selector
         assert 'option value="max"' in selector
-        assert "TrainingPeaks Premium is included" in selector
+        assert "Endure Labs is included" in selector
         assert "initializeTier" in apply_html
 
     def test_submission_id_is_stable_for_retry(self, apply_html):

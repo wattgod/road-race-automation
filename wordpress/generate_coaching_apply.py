@@ -879,7 +879,7 @@ def build_tier_selector() -> str:
           <option value="mid">Mid</option>
           <option value="max">Max</option>
         </select>
-        <div class="rl-apply-help">TrainingPeaks Premium is included with coaching; it is not the name of a coaching tier.</div>
+        <div class="rl-apply-help">Endure Labs is included with coaching; it is not the name of a coaching tier.</div>
       </div>'''
 
 

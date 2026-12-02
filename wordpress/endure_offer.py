@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from urllib.parse import urlencode
 
 SIGNUP_URL = "https://endurelabs.app/sign-up?" + urlencode({
-    "discipline": "road", "utm_source": "roadie-labs",
+    "discipline": "road", "interval": "year", "utm_source": "roadie-labs",
     "utm_medium": "site-footer", "utm_campaign": "endure_plan",
     "utm_content": "site_footer",
 })
@@ -31,6 +31,7 @@ ENDURE_RACE_CTA = "Train for this race in Endure"
 ENDURE_PRICE_SHORT = "$24/mo"
 ENDURE_PRICE_LINE = "$24/month"
 ENDURE_ANNUAL_PRICE = "$199/yr"
+ENDURE_ANNUAL_PER_MONTH = "$16.58/mo"
 ENDURE_CTA_PRICE = "$24/MO"
 ENDURE_TRIAL_NOTE = "14-day free trial \u00b7 $24/mo after (or $199/yr)"
 ENDURE_TERMS_SHORT = (
@@ -108,10 +109,12 @@ def endure_signup_url(
     campaign: str = "endure_plan",
     content: "str | None" = None,
     race: "str | None" = None,
+    interval: str = "year",
 ) -> str:
     """Generic road Endure sign-up link with Roadie Labs UTM attribution."""
     params = {
         "discipline": "road",
+        "interval": interval,
         "utm_source": "roadie-labs",
         "utm_medium": medium,
         "utm_campaign": campaign,

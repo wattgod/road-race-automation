@@ -31,6 +31,7 @@ from shared_footer import get_mega_footer_html
 from shared_header import get_site_header_html, get_site_header_css
 from cookie_consent import get_consent_banner_html
 from endure_offer import (
+    ENDURE_ANNUAL_PER_MONTH,
     ENDURE_ANNUAL_PRICE,
     ENDURE_PRICE_LINE,
     ENDURE_PRICE_SHORT,
@@ -357,11 +358,11 @@ def build_honest_check() -> str:
 def build_pricing() -> str:
     return f'''<section class="rl-tp-section" id="pricing">
   <div class="rl-tp-section-label">Pricing</div>
-  <h2>{ENDURE_PRICE_SHORT}. 14 Days Free.</h2>
+  <h2>{ENDURE_ANNUAL_PRICE} ({ENDURE_ANNUAL_PER_MONTH}) or {ENDURE_PRICE_SHORT}. 14 Days Free.</h2>
   <div class="rl-tp-pricing-wrap">
     <div class="rl-tp-pricing-card">
       <div class="rl-tp-pricing-header">Endure Labs Training Plan</div>
-      <div class="rl-tp-price">{ENDURE_PRICE_SHORT}<span> after 14-day free trial (or {ENDURE_ANNUAL_PRICE})</span></div>
+      <div class="rl-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} after 14-day free trial</span></div>
       <ul class="rl-tp-pricing-list">
         <li>14-day free trial. Card required; cancel before the trial ends to avoid a charge</li>
         <li>Adaptive road training plan built for your target event, hours, and current fitness</li>
@@ -373,6 +374,13 @@ def build_pricing() -> str:
       </ul>
       <div class="rl-tp-pricing-cta">
         <a href="{esc(ENDURE_PRODUCT_URL)}" class="rl-tp-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="training-plans" data-ga-race="" data-ga-label="training_plans_pricing">Start Free 14-Day Trial</a>
+      </div>
+    </div>
+    <div class="rl-tp-hybrid-card" id="hybrid-plan">
+      <div class="rl-tp-hybrid-header">Coach-Reviewed Hybrid &middot; {PRICE_LINE}</div>
+      <p class="rl-tp-hybrid-copy">Want a human coach to review every four-week block before it hits your calendar, without paying for weekly 1:1 coaching? One payment per four-week block ({PRICE_LINE}), ending after race week. Cancel any time.</p>
+      <div class="rl-tp-hybrid-cta">
+        <a href="{QUESTIONNAIRE_URL}" class="rl-tp-btn rl-tp-btn-outline" data-cta="pricing_hybrid">Build a Coach-Reviewed Plan</a>
       </div>
     </div>
   </div>
@@ -1014,6 +1022,43 @@ def build_training_css() -> str:
   text-transform: uppercase;
   letter-spacing: var(--rl-letter-spacing-wider);
   margin: 0;
+}}
+.rl-tp-hybrid-card {{
+  margin-top: var(--rl-spacing-lg);
+  border: var(--rl-border-subtle);
+  background: var(--rl-color-paper);
+}}
+.rl-tp-hybrid-header {{
+  background: var(--rl-color-silver);
+  color: var(--rl-color-near-black);
+  border-bottom: var(--rl-border-subtle);
+  padding: var(--rl-spacing-sm) var(--rl-spacing-lg);
+  font-family: var(--rl-font-data);
+  font-size: var(--rl-font-size-xs);
+  font-weight: var(--rl-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--rl-letter-spacing-wider);
+}}
+.rl-tp-hybrid-copy {{
+  font-family: var(--rl-font-editorial);
+  font-size: var(--rl-font-size-sm);
+  line-height: var(--rl-line-height-prose);
+  color: var(--rl-color-near-black);
+  padding: var(--rl-spacing-md) var(--rl-spacing-lg) 0;
+  margin: 0;
+}}
+.rl-tp-hybrid-cta {{
+  padding: var(--rl-spacing-md) var(--rl-spacing-lg);
+}}
+.rl-tp-hybrid-cta .rl-tp-btn-outline {{
+  display: inline-block;
+  background: transparent;
+  color: var(--rl-color-near-black);
+  border: var(--rl-border-standard);
+}}
+.rl-tp-hybrid-cta .rl-tp-btn-outline:hover {{
+  background: var(--rl-color-near-black);
+  color: var(--rl-color-paper);
 }}
 
 /* ── Fine print (refund and cancel terms) ── */
