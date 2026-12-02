@@ -19,7 +19,8 @@ def test_signup_has_source_campaign_and_no_entitlement_bypass():
     assert query["utm_campaign"] == ["endure_plan"]
     assert query["utm_medium"] == ["site-footer"]
     assert query["utm_content"] == ["site_footer"]
-    assert set(query) == {"discipline", "utm_source", "utm_medium", "utm_campaign", "utm_content"}
+    assert query["interval"] == ["year"]
+    assert set(query) == {"discipline", "interval", "utm_source", "utm_medium", "utm_campaign", "utm_content"}
 
 def test_offer_discloses_card_conversion_cancellation_and_eligibility():
     text = offer.get_endure_offer_html()
