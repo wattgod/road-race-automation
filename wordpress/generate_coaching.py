@@ -78,6 +78,7 @@ IMG_OUTPUT_SUBDIR = "coaching-img"
 # ── Constants ─────────────────────────────────────────────────
 
 QUESTIONNAIRE_URL = f"{SITE_BASE_URL}/coaching/apply/"
+CONSULTING_URL = f"{SITE_BASE_URL}/consulting/"
 CONTACT_EMAIL = "coach@roadielabs.com"
 
 # Tier identity: the single source for name and price. The ledger head and
@@ -90,7 +91,7 @@ TIERS = (
 TIER_INTERVAL = "every 4 weeks"
 TIER_BLURBS = {
     "min": "You race, you train on your own, and you want a racer checking the work every week.",
-    "mid": "Between races and sessions I&#39;m in your files, and the plan follows what I see.",
+    "mid": "Most athletes choose Mid. Life blows up on Wednesday. At Min, we fix it Sunday. At Mid, we fix it Wednesday.",
     "max": "Same-day file review, on-demand calls and race-week strategy for the race you&#39;ve built the year around.",
 }
 
@@ -135,7 +136,7 @@ LEDGER_GROUPS = (
         ("Structured workouts for your trainer or head unit", True, True, True),
         ("Race-day nutrition plan", True, True, True),
         ("Custom training guide", True, True, True),
-        ("TrainingPeaks Premium", True, True, True),
+        ("Endure Labs included", True, True, True),
         ("Strategy calls", "Quarterly", "Every 4 weeks", "Every 4 weeks + on demand"),
     )),
     ("Mid and Max", (
@@ -218,6 +219,7 @@ def build_hero() -> str:
           <a href="{QUESTIONNAIRE_URL}" class="rl-coach-btn rl-coach-hero-cta" data-cta="hero_apply">START YOUR APPLICATION &rarr;</a>
           <span class="rl-coach-fine">Ten minutes of questions. I reply inside two business days.</span>
         </div>
+        <p class="rl-coach-consult-bridge">Not sure yet? Start with a 60-minute <a href="{CONSULTING_URL}" data-cta="hero_consulting">Training Audit &amp; Written Action Plan ($150)</a>. Join Mid or Max coaching within 14 days and we waive the $99 setup fee and credit the remaining $51 toward your first 4 weeks.</p>
       </div>
       {build_id_card()}
     </div>
@@ -326,7 +328,7 @@ def build_how_it_works() -> str:
         ("About 10 min", "You apply.", "Your racing, your category, your calendar and your week."),
         ("2 business days", "I get back to you.", "Even when coaching isn&#39;t what you need."),
         ("If it&#39;s a fit", "Agreement, then checkout.", "A short agreement and consent, then a checkout link for your first 4 weeks and the $99 setup fee."),
-        ("Setup", "Your first block.", "I get you set up on TrainingPeaks and build the first plan from your intake."),
+        ("Setup", "Your first block.", "I get you set up in Endure Labs and build the first plan from your intake."),
         ("Every week after", "Your level&#39;s rhythm.", "What the chart above shows, at the level you chose."),
     )
     rows = "\n        ".join(
@@ -373,8 +375,10 @@ def _ledger_cell(key: str, value) -> str:
 
 
 def build_tiers() -> str:
+    anchor_badge = '<span class="rl-coach-tanchor">Most athletes</span>'
     heads = "\n            ".join(
-        f'<th class="rl-coach-t-{key}" data-tier="{key}" scope="col">'
+        f'<th class="rl-coach-t-{key}{" rl-coach-is-anchor" if key == "mid" else ""}" data-tier="{key}" scope="col">'
+        f'{anchor_badge if key == "mid" else ""}'
         f'<span class="rl-coach-tname">{name} <span class="rl-coach-tpick">My pick</span></span>'
         f'<span class="rl-coach-tprice">{price}</span>'
         f'<span class="rl-coach-tper">{TIER_INTERVAL}</span>'
@@ -398,7 +402,7 @@ def build_tiers() -> str:
     )
     return f'''<section class="rl-coach-band rl-coach-band--brown" id="tiers">
     <div class="rl-coach-inner">
-      {_sec_head("05", "Levels &amp; prices", "Pick how close I sit on your wheel.", "Every level bills every 4 weeks and comes with TrainingPeaks Premium. " + PICKER_INTRO)}
+      {_sec_head("05", "Levels &amp; prices", "Pick how close I sit on your wheel.", "Every level bills every 4 weeks and includes Endure Labs ($199/yr value). " + PICKER_INTRO)}
       {build_fit_check()}
       <div class="rl-coach-tabs" role="tablist" aria-label="Levels" hidden>
         {tabs}
@@ -423,6 +427,7 @@ def build_tiers() -> str:
       <div class="rl-coach-tier-setup-fee rl-coach-fine">
         <p><strong>$99 one-time setup fee</strong> on every level. It pays for the intake analysis, a look through your training history and the first plan build. Any waiver is offered privately, case by case.</p>
         <p>Renews every 4 weeks. Cancel any time before the next renewal; you keep coaching through what you&#39;ve paid for, and there&#39;s no cancellation fee.</p>
+        <p class="rl-coach-consult-note"><strong>$150 Consulting credit:</strong> Book a <a href="{CONSULTING_URL}" data-cta="tiers_consulting">60-minute Training Audit ($150)</a> first. Join Mid or Max coaching within 14 days and we waive the $99 setup fee and credit the remaining $51 toward your first 4 weeks.</p>
       </div>
     </div>
   </section>'''
@@ -586,6 +591,8 @@ def build_coaching_css() -> str:
 .rl-coach-tagline { font-family: var(--rl-font-editorial); font-size: var(--rl-font-size-lg); margin: 0 0 var(--rl-spacing-xl); max-width: 34em; }
 .rl-coach-tagline strong { font-family: var(--rl-font-data); font-size: 0.9em; background: var(--rl-color-dark-navy); color: var(--rl-color-tier-gold); padding: 1px 6px; white-space: nowrap; }
 .rl-coach-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rl-spacing-md) var(--rl-spacing-lg); }
+.rl-coach-consult-bridge { margin: var(--rl-spacing-lg) 0 0; padding: var(--rl-spacing-md); border: var(--rl-border-width-subtle) solid var(--rl-color-dark-navy); background: var(--rl-color-well); font-family: var(--rl-font-editorial); font-size: var(--rl-font-size-sm); line-height: var(--rl-line-height-relaxed); max-width: 44em; }
+.rl-coach-consult-bridge a { color: var(--rl-color-offer); font-weight: var(--rl-font-weight-bold); text-decoration: underline; }
 
 /* ── ID card: real photo crossfades to the v6.7 me ── */
 .rl-coach-id { background: var(--rl-color-white); border: var(--rl-border-width-standard) solid var(--rl-color-dark-navy); transform: rotate(1.5deg); }
@@ -666,10 +673,15 @@ def build_coaching_css() -> str:
 .rl-coach-ledger thead th { background: var(--rl-color-graphite); color: var(--rl-color-paper); padding: var(--rl-spacing-lg) var(--rl-spacing-md); border-bottom: 0; border-left: 1px solid var(--rl-color-graphite); transition: background var(--rl-transition-hover); }
 .rl-coach-ledger thead th:first-child { border-left: 0; vertical-align: bottom; font-family: var(--rl-font-data); font-size: var(--rl-font-size-xs); letter-spacing: var(--rl-letter-spacing-wider); text-transform: uppercase; color: var(--rl-color-steel); }
 .rl-coach-tname { display: flex; justify-content: space-between; align-items: center; font-family: var(--rl-font-data); font-size: var(--rl-font-size-sm); letter-spacing: var(--rl-letter-spacing-ultra-wide); text-transform: uppercase; font-weight: var(--rl-font-weight-bold); color: var(--rl-color-tier-gold); }
+.rl-coach-tanchor { display: inline-block; margin-bottom: var(--rl-spacing-xs); font-family: var(--rl-font-data); font-size: var(--rl-font-size-2xs); letter-spacing: var(--rl-letter-spacing-wide); text-transform: uppercase; font-weight: var(--rl-font-weight-bold); background: var(--rl-color-tier-gold); color: var(--rl-color-near-black); padding: 2px 6px; }
 .rl-coach-tpick { visibility: hidden; font-size: var(--rl-font-size-2xs); letter-spacing: var(--rl-letter-spacing-wide); background: var(--rl-color-tier-gold); color: var(--rl-color-near-black); padding: 2px 6px; }
 .rl-coach-tprice { display: block; font-family: var(--rl-font-data); font-weight: var(--rl-font-weight-bold); font-size: clamp(40px, 4.6vw, 60px); line-height: 1; letter-spacing: -1px; margin: var(--rl-spacing-sm) 0 var(--rl-spacing-2xs); color: var(--rl-color-paper); }
 .rl-coach-tper { font-family: var(--rl-font-data); font-size: var(--rl-font-size-2xs); letter-spacing: var(--rl-letter-spacing-wider); text-transform: uppercase; color: var(--rl-color-steel); font-weight: var(--rl-font-weight-regular); }
 .rl-coach-tblurb { display: block; font-family: var(--rl-font-editorial); font-style: italic; font-weight: var(--rl-font-weight-regular); font-size: var(--rl-font-size-base); color: var(--rl-color-silver); margin-top: var(--rl-spacing-md); line-height: var(--rl-line-height-normal); }
+.rl-coach-ledger thead th.rl-coach-is-anchor { border-top: var(--rl-border-width-heavy) solid var(--rl-color-tier-gold); background: var(--rl-color-near-black); }
+.rl-coach-ledger tbody td.rl-coach-t-mid { background: var(--rl-color-well); }
+.rl-coach-ledger tfoot td.rl-coach-t-mid .rl-coach-btn { background: var(--rl-color-near-black); border-color: var(--rl-color-near-black); color: var(--rl-color-tier-gold); }
+.rl-coach-ledger tfoot td.rl-coach-t-mid .rl-coach-btn:hover, .rl-coach-ledger tfoot td.rl-coach-t-mid .rl-coach-btn:focus-visible { background: var(--rl-color-offer); border-color: var(--rl-color-offer); color: var(--rl-color-white); }
 .rl-coach-ledger thead th.rl-coach-is-pick { background: var(--rl-color-offer); }
 .rl-coach-ledger thead th.rl-coach-is-pick .rl-coach-tpick { visibility: visible; }
 .rl-coach-ledger thead th.rl-coach-is-pick .rl-coach-tname,
@@ -687,6 +699,8 @@ def build_coaching_css() -> str:
 .rl-coach-tier-setup-fee { display: grid; grid-template-columns: 1fr 1fr; gap: var(--rl-spacing-xl); margin-top: var(--rl-spacing-lg); color: var(--rl-color-silver); }
 .rl-coach-tier-setup-fee p { margin: 0; }
 .rl-coach-tier-setup-fee strong { color: var(--rl-color-paper); }
+.rl-coach-consult-note { grid-column: 1 / -1; padding-top: var(--rl-spacing-md); border-top: 1px solid var(--rl-color-graphite); }
+.rl-coach-consult-note a { color: var(--rl-color-tier-gold); text-decoration: underline; }
 
 /* ── FAQ ─────────────────────────────────────────── */
 .rl-coach-faq { background: var(--rl-color-paper); border-top: var(--rl-border-width-standard) solid var(--rl-color-dark-navy); }

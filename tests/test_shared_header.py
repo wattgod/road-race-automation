@@ -58,19 +58,21 @@ class TestHeaderHTML:
             "All Road Races",
             "How We Rate",
             "Custom Training Plans",
-            "Courses",
             "Coaching",
             "Consulting",
         ]
         for label in expected:
             assert label in html, f"missing dropdown link {label}"
 
+    def test_courses_not_duplicated_in_nav(self):
+        html = get_site_header_html()
+        assert html.count("/courses/") == 1
 
-    def test_six_sub_links(self):
+    def test_five_sub_links(self):
         html = get_site_header_html()
         dropdowns = re.findall(
             r'class="rl-site-header-dropdown">(.*?)</div>', html, re.DOTALL)
-        assert sum(d.count("<a ") for d in dropdowns) == 6
+        assert sum(d.count("<a ") for d in dropdowns) == 5
 
 
     def test_logo_present(self):

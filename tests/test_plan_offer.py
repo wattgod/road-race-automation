@@ -236,9 +236,14 @@ class TestNoRetiredTermsNearOffer:
     def test_training_plans_page(self):
         from generate_training_plans import generate_training_page
         html = generate_training_page()
+        assert "$199/yr" in html
+        assert "$16.58/mo" in html
         assert "$24/mo" in html
-        assert "$49.99" not in html
+        assert "Coach-Reviewed Hybrid" in html
+        assert "$49.99 / four weeks" in html
+        assert html.index("$199/yr") < html.index("$49.99 / four weeks")
         assert "https://endurelabs.app/sign-up?" in html
+        assert "interval=year" in html
         assert "/plan/manage" in html
         assert_clean(html, "/training-plans/")
 
