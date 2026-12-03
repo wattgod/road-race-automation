@@ -161,7 +161,7 @@ def build_faq() -> str:
         <summary>Do I need a gravel bike?</summary>
         <p>Not for Hydration Mastery &mdash; it&#39;s physiology and planning, and the surface is irrelevant. For Dirt Craft you&#39;ll want a gravel bike or at least regular access to unpaved roads; the drills are built around loose-surface handling.</p>
       </details>
-      <p class="rl-courses-prose" style="margin-top:var(--rl-spacing-lg)">Need an adaptive road training plan alongside the skills? Start a <a href="https://endurelabs.app/sign-up?discipline=road&amp;interval=year&amp;utm_source=roadie-labs&amp;utm_medium=courses&amp;utm_campaign=endure_trial">14-day free trial of Endure Labs</a> ($199/yr or $24/mo) or book a <a href="/consulting/">60-minute consulting review ($150)</a>.</p>
+      <p class="rl-courses-prose" style="margin-top:var(--rl-spacing-lg)">Need an adaptive road training plan alongside the skills? Start a <a href="https://endurelabs.app/sign-up?discipline=road&amp;interval=year&amp;utm_source=roadie-labs&amp;utm_medium=courses&amp;utm_campaign=endure_plan">14-day free trial of Endure Labs</a> ($199/yr or $24/mo) or book a <a href="/consulting/">60-minute consulting review ($150)</a>.</p>
     </div>
   </div>'''
 
