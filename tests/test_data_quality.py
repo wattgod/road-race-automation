@@ -11,11 +11,13 @@ Catches recurring issues from batch generation:
 
 import json
 import re
-import warnings
 import pytest
 from pathlib import Path
 
-RACE_DATA_DIR = Path(__file__).parent.parent / "race-data"
+ROOT = Path(__file__).resolve().parent.parent
+RACE_DATA_DIR = ROOT / "race-data"
+CONFIG_PATH = ROOT / "config" / "dimensions.json"
+RACE_INDEX_PATH = ROOT / "web" / "race-index.json"
 
 
 def get_all_profiles():
@@ -121,25 +123,21 @@ class TestDateFormat:
 
 
 class TestSufferingZones:
-    """Suffering zones must have required fields and be ordered."""
+    """Suffering zones must be valid and ordered."""
 
     def test_suffering_zones_have_required_fields(self):
-        """Each zone must have a label/name and description.
-
-        Accepts alternative field names from batch generation:
-        - label: label, name, named_section, stage, event
-        - desc: desc, description, survival_strategy
-
-        Distance markers (mile/km) are optional — some road races use
-        named sections without mile markers.
-        """
+        """Each zone must be a non-empty string (Roadie canonical) or a dict with label+desc."""
         violations = []
         for fname, _, data in get_all_profiles():
             race = data.get("race", data)
             zones = race.get("course_description", {}).get("suffering_zones", [])
             for i, zone in enumerate(zones):
+                if isinstance(zone, str):
+                    if not zone.strip():
+                        violations.append(f"  {fname}: zone[{i}] is an empty string")
+                    continue
                 if not isinstance(zone, dict):
-                    violations.append(f"  {fname}: zone[{i}] is not a dict: {zone!r}")
+                    violations.append(f"  {fname}: zone[{i}] must be str or dict, got {type(zone).__name__}")
                     continue
                 has_label = any(k in zone for k in ("label", "name", "named_section", "stage", "event"))
                 has_desc = any(k in zone for k in ("desc", "description", "survival_strategy"))
@@ -152,13 +150,13 @@ class TestSufferingZones:
                     violations.append(f"  {fname}: zone[{i}] missing {missing}")
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} suffering zones with missing fields:\n"
                 + "\n".join(violations)
             )
 
     def test_suffering_zones_ordered_by_distance(self):
-        """Zones should be in ascending distance order (mile or km)."""
+        """Structured dict zones with mile/km markers must be in ascending distance order."""
         violations = []
         for fname, _, data in get_all_profiles():
             race = data.get("race", data)
@@ -174,7 +172,7 @@ class TestSufferingZones:
                 violations.append(f"  {fname}: distances={distances}")
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} profiles with out-of-order suffering zones:\n"
                 + "\n".join(violations)
             )
@@ -201,7 +199,7 @@ class TestAlternativeSlugs:
             )
 
     def test_alternative_slugs_reference_existing_races(self):
-        """Alt slugs should point to real files (warning, not hard fail)."""
+        """Alt slugs must point to real race-data files."""
         all_slugs = {f.stem for f in RACE_DATA_DIR.glob("*.json")}
         missing_refs = []
         for fname, _, data in get_all_profiles():
@@ -214,7 +212,7 @@ class TestAlternativeSlugs:
                     missing_refs.append(f"  {fname}: alt slug {alt!r} has no matching file")
 
         if missing_refs:
-            warnings.warn(
+            pytest.fail(
                 f"{len(missing_refs)} alternative_slugs reference non-existent races:\n"
                 + "\n".join(missing_refs)
             )
@@ -280,7 +278,161 @@ class TestDisciplineConsistency:
                 )
 
         if violations:
-            warnings.warn(
+            pytest.fail(
                 f"{len(violations)} profiles with discipline mismatch:\n"
                 + "\n".join(violations)
             )
+
+
+class TestRoadieSchemaIntegrity:
+    """Enforce Roadie Labs canonical 14-dimension schema, disciplines, and copy hygiene."""
+
+    GG_LEGACY_KEYS = (
+        "gravel_god_rating",
+        "length",
+        "technicality",
+        "elevation",
+        "climate",
+        "race_quality",
+        "experience",
+        "community",
+        "adventure",
+    )
+    BRAND_LEAK_MARKERS = ("gravel god", "gravelgod", "unbound")
+    REFUSAL_MARKERS = (
+        "i cannot",
+        "i'm unable",
+        "as an ai",
+        "i don't have access",
+        "cannot verify",
+        "unable to provide",
+    )
+
+    def test_all_disciplines_valid_roadie_disciplines(self):
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        valid_disciplines = set(cfg["disciplines"])
+        violations = []
+        for fname, _, data in get_all_profiles():
+            disc = data.get("race", data).get("fondo_rating", {}).get("discipline")
+            if disc not in valid_disciplines:
+                violations.append(f"  {fname}: discipline={disc!r} (allowed: {sorted(valid_disciplines)})")
+        assert not violations, "Invalid disciplines:\n" + "\n".join(violations)
+
+    def test_all_profiles_have_14_roadie_dimensions_and_no_gg_keys(self):
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        canonical_dims = [d["key"] for d in cfg["dimensions"]]
+        assert len(canonical_dims) == 14
+
+        violations = []
+        for fname, _, data in get_all_profiles():
+            race = data.get("race", data)
+            if "gravel_god_rating" in race:
+                violations.append(f"  {fname}: has legacy gravel_god_rating block")
+            rating = race.get("fondo_rating", {})
+            for dim in canonical_dims:
+                val = rating.get(dim)
+                if not isinstance(val, (int, float)) or not (1 <= val <= 5):
+                    violations.append(f"  {fname}: fondo_rating.{dim}={val!r}")
+            for legacy_k in self.GG_LEGACY_KEYS:
+                if legacy_k in rating:
+                    violations.append(f"  {fname}: fondo_rating contains GG legacy key {legacy_k!r}")
+        assert not violations, "Schema violations:\n" + "\n".join(violations)
+
+    def test_no_gravel_god_brand_leaks_in_ratings_or_index(self):
+        violations = []
+        for fname, _, data in get_all_profiles():
+            bor = data.get("race", data).get("biased_opinion_ratings") or {}
+            for dim, entry in bor.items():
+                exp = (entry.get("explanation") or "") if isinstance(entry, dict) else ""
+                low = exp.lower()
+                for marker in self.BRAND_LEAK_MARKERS:
+                    if marker in low:
+                        violations.append(f"  {fname}: biased_opinion_ratings.{dim} contains {marker!r}")
+
+        index = json.loads(RACE_INDEX_PATH.read_text(encoding="utf-8"))
+        for row in index:
+            low = json.dumps(row).lower()
+            for marker in self.BRAND_LEAK_MARKERS:
+                if marker in low:
+                    violations.append(f"  race-index.json[{row.get('slug')}]: contains {marker!r}")
+
+        assert not violations, "Gravel God brand leaks found:\n" + "\n".join(violations)
+
+    def test_no_llm_refusal_strings_in_profiles_or_index(self):
+        violations = []
+        for fname, _, data in get_all_profiles():
+            race = data.get("race", data)
+            candidates = [
+                ("tagline", race.get("tagline", "")),
+                ("biased_opinion.summary", (race.get("biased_opinion") or {}).get("summary", "")),
+                ("final_verdict.one_liner", (race.get("final_verdict") or {}).get("one_liner", "")),
+                ("final_verdict.should_you_race", (race.get("final_verdict") or {}).get("should_you_race", "")),
+            ]
+            for dim, entry in (race.get("biased_opinion_ratings") or {}).items():
+                if isinstance(entry, dict):
+                    candidates.append((f"biased_opinion_ratings.{dim}", entry.get("explanation", "")))
+            for field, text in candidates:
+                if isinstance(text, str):
+                    low = text.lower()
+                    for marker in self.REFUSAL_MARKERS:
+                        if marker in low:
+                            violations.append(f"  {fname}: {field} contains refusal {marker!r}")
+
+        index = json.loads(RACE_INDEX_PATH.read_text(encoding="utf-8"))
+        for row in index:
+            low = json.dumps(row).lower()
+            for marker in self.REFUSAL_MARKERS:
+                if marker in low:
+                    violations.append(f"  race-index.json[{row.get('slug')}]: contains refusal {marker!r}")
+
+        assert not violations, "LLM refusal strings found:\n" + "\n".join(violations)
+
+
+class TestRealRoadieFixtures:
+    """Verify invariants on canonical real Roadie Labs race profiles."""
+
+    REAL_FIXTURES = (
+        "maratona-dles-dolomites",
+        "letape-du-tour",
+        "strade-bianche-gran-fondo",
+        "eroica-dolomiti",
+        "cape-town-cycle-tour",
+        "chasing-cancellara-bern-zermatt",
+        "paris-roubaix-challenge",
+    )
+
+    @pytest.mark.parametrize("slug", REAL_FIXTURES)
+    def test_real_roadie_profile_invariants(self, slug: str):
+        cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        canonical_dims = set(d["key"] for d in cfg["dimensions"])
+        valid_disciplines = set(cfg["disciplines"])
+
+        path = RACE_DATA_DIR / f"{slug}.json"
+        assert path.exists(), f"Missing fixture profile: {slug}.json"
+        race = json.loads(path.read_text(encoding="utf-8"))["race"]
+
+        rating = race["fondo_rating"]
+        assert rating["discipline"] in valid_disciplines
+        assert canonical_dims.issubset(rating.keys())
+
+        zones = race["course_description"]["suffering_zones"]
+        assert zones and all(isinstance(z, str) and z.strip() for z in zones)
+
+        bor = race.get("biased_opinion_ratings")
+        if bor is not None:
+            assert set(bor.keys()).issubset(canonical_dims)
+
+    def test_fixture_polarity_and_surface_values(self):
+        strade = json.loads((RACE_DATA_DIR / "strade-bianche-gran-fondo.json").read_text(encoding="utf-8"))["race"]
+        eroica = json.loads((RACE_DATA_DIR / "eroica-dolomiti.json").read_text(encoding="utf-8"))["race"]
+        assert strade["fondo_rating"]["road_surface"] == 5
+        assert eroica["fondo_rating"]["road_surface"] == 5
+
+        cape = json.loads((RACE_DATA_DIR / "cape-town-cycle-tour.json").read_text(encoding="utf-8"))["race"]
+        assert cape["fondo_rating"]["expenses"] == 5
+        assert cape["fondo_rating"]["logistics"] == 5
+
+        chasing = json.loads((RACE_DATA_DIR / "chasing-cancellara-bern-zermatt.json").read_text(encoding="utf-8"))["race"]
+        assert chasing["fondo_rating"]["expenses"] == 1
+        assert "biased_opinion_ratings" in chasing
+        assert set(chasing["biased_opinion_ratings"].keys()) == {d["key"] for d in json.loads(CONFIG_PATH.read_text(encoding="utf-8"))["dimensions"]}

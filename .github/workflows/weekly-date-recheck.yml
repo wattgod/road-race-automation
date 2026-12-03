@@ -1,11 +1,10 @@
-name: "Weekly Date Re-check (report only)"
+name: "Weekly Date Re-check"
 
 # Re-reads official sites for races whose dated edition has passed (or that
 # name no year), extracts the next edition's date and status with the cheap
-# model, and opens an issue listing what differs from the profiles.
-#
-# Report only: this workflow never edits race-data/. A person or a gated
-# fixer applies the changes.
+# model, applies safe canonical date fixes (--auto-fix, capped at 10 per run),
+# rebuilds derived index/date artifacts, validates all quality gates, and opens
+# a gated PR for human review (never auto-merges).
 #
 # Budget: about $0.002 per page with thinkingmachines/inkling-2-mini,
 # so a 60-page run costs roughly $0.12.
@@ -22,8 +21,8 @@ on:
         default: '60'
 
 permissions:
-  contents: read
-  issues: write
+  contents: write
+  pull-requests: write
 
 concurrency:
   group: weekly-date-recheck
@@ -39,6 +38,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -48,7 +49,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install "scrapling[fetchers]"
+          pip install "scrapling[fetchers]" pytest pyyaml requests python-dotenv
           # Browser for sites that block plain requests; plain fetches work without it.
           scrapling install || echo "::warning::browser install failed; blocked sites will be skipped"
 
@@ -71,49 +72,116 @@ jobs:
           python scripts/scrape_official_sites.py --stale-only --limit "$LIMIT" \
             --rotate-weekly --extractor inkling --delay 2.0
 
-      - name: Compare against profiles
-        run: python scripts/fact_check_profiles.py
+      - name: Fact-check and apply safe auto-fixes
+        run: python scripts/fact_check_profiles.py --auto-fix
 
-      - name: Build the report
+      - name: Cap batch at 10 profiles and rebuild derived files
+        id: cap
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t CHANGED_FILES < <(git diff --name-only -- race-data/ | sort)
+          if [ "${#CHANGED_FILES[@]}" -gt 10 ]; then
+            echo "::notice::Capping date-recheck PR at 10 profiles (${#CHANGED_FILES[@]} changed); remaining roll to next week."
+            for f in "${CHANGED_FILES[@]:10}"; do
+              git checkout -- "$f"
+            done
+          fi
+          count=$(git status --porcelain -- race-data/ | wc -l | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" != "0" ]; then
+            python scripts/generate_index.py
+            python scripts/generate_race_dates.py
+          fi
+
+      - name: Build PR summary report
         id: report
         run: |
           python - <<'PY'
-          import json, os, pathlib, re
+          import json, os, pathlib, re, subprocess
           rows = json.loads(pathlib.Path("data/fact-check-report.json").read_text())
           extracts = pathlib.Path("data/scrape-extracts")
-          lines, unverified = [], []
+          changed = set(
+              pathlib.Path(p).stem
+              for p in subprocess.check_output(
+                  ["git", "diff", "--name-only", "--", "race-data/"], text=True
+              ).splitlines()
+              if p.strip()
+          )
+          applied, review, unverified = [], [], []
           for r in rows:
+              slug = r["slug"]
               for field in ("date_specific", "course_status"):
                   info = r["fields"].get(field)
-                  if info and info["classification"] in ("STALE_DATE", "MISMATCH"):
-                      site = re.sub(r"[^\w\s:.,/-]", "", str(info["scraped"]))[:40]
-                      profile = str(info["profile"]).replace("|", "/").replace("\n", " ")[:120]
-                      lines.append(f"| {r['slug']} | {field} | {info['classification']} | "
-                                   f"{profile} | {site} |")
-          for path in sorted(extracts.glob("*.json")):
+                  if not info:
+                      continue
+                  cls = info["classification"]
+                  site = re.sub(r"[^\w\s:.,/-]", "", str(info["scraped"]))[:40]
+                  profile = str(info["profile"]).replace("|", "/").replace("\n", " ")[:120]
+                  if slug in changed and cls in ("STALE_DATE", "ENRICHABLE"):
+                      applied.append(f"| {slug} | {field} | {cls} | {profile} | {site} |")
+                  elif cls in ("STALE_DATE", "MISMATCH"):
+                      review.append(f"| {slug} | {field} | {cls} | {profile} | {site} |")
+          for path in sorted(extracts.glob("*.json")) if extracts.exists() else []:
               claimed = json.loads(path.read_text()).get("unverified_date")
-              # Model output built from a web page: show it only when it is a plain date.
               if claimed and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(claimed)):
                   claimed = "a value that is not a date"
               if claimed:
                   unverified.append(f"- {path.stem}: model said {claimed}, not found on the page")
-          body = ["Weekly re-check of official sites. Nothing was changed in `race-data/`.", ""]
-          if lines:
-              body += ["| Race | Field | Finding | Profile | Site |", "|---|---|---|---|---|", *lines, ""]
-              body += ["Apply a date with the repo's date tooling after checking the site.", ""]
+          body = ["Automated weekly date re-check against official race sites.", ""]
+          if applied:
+              body += ["### Safe Updates Applied (capped at 10 profiles)", "",
+                       "| Race | Field | Classification | Previous | Site |",
+                       "|---|---|---|---|---|", *applied, ""]
+          if review:
+              body += ["### Findings Left for Manual Review", "",
+                       "| Race | Field | Finding | Profile | Site |",
+                       "|---|---|---|---|---|", *review, ""]
           if unverified:
-              body += ["Dates the model returned that the page does not show (ignored):", *unverified, ""]
+              body += ["### Unverified Model Dates (Ignored)", "", *unverified, ""]
           pathlib.Path("recheck-report.md").write_text("\n".join(body))
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"findings={len(lines)}\n")
+              out.write(f"findings={len(applied) + len(review)}\n")
           print("\n".join(body))
           PY
 
-      - name: Open an issue when something differs
-        if: steps.report.outputs.findings != '0'
+      - name: Run validation gates
+        if: steps.cap.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          python scripts/validate_profile.py --all
+          python scripts/audit_fabricated_claims.py
+          python scripts/validate_citations.py
+          python -m pytest tests/test_dates.py tests/test_index_integrity.py tests/test_fact_check.py tests/test_data_quality.py tests/test_endure_offer.py -q
+
+      - name: Log no-op summary
+        if: steps.cap.outputs.count == '0'
+        run: |
+          echo "No eligible stale-date fixes this week." >> "$GITHUB_STEP_SUMMARY"
+          if [ -f recheck-report.md ]; then
+            cat recheck-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open gated PR for verified date updates
+        if: steps.cap.outputs.count != '0'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue create \
-            --title "Date re-check: ${{ steps.report.outputs.findings }} profile(s) differ from the official site" \
+          set -euo pipefail
+          open_pr=$(gh pr list --state open --limit 100 --json headRefName,url -q '[.[] | select(.headRefName | startswith("review/date-recheck/"))][0].url // ""')
+          if [ -n "$open_pr" ]; then
+            echo "Open date-recheck PR already exists ($open_pr); skipping duplicate PR." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="review/date-recheck/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add race-data/ web/race-index.json web/race-dates.json
+          git commit -m "chore(data): weekly date re-check (${{ steps.cap.outputs.count }} profile(s))"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "HEAD:refs/heads/$branch"
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "chore(data): weekly date re-check (${{ steps.cap.outputs.count }} profile(s))" \
             --body-file recheck-report.md

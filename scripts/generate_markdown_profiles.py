@@ -513,6 +513,11 @@ def main():
     parser = argparse.ArgumentParser(description="Generate Markdown race profiles")
     parser.add_argument("--dry-run", action="store_true", help="Preview only")
     parser.add_argument("--slug", help="Generate a single race profile")
+    parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Read training-plan slugs from local wordpress/output/training-plan/ instead of SSH",
+    )
     args = parser.parse_args()
 
     if not INDEX_FILE.exists():
@@ -523,16 +528,23 @@ def main():
     index_map = {r["slug"]: r for r in index}
     print(f"Loaded {len(index)} races from index")
 
-    try:
+    if args.offline:
+        plan_dir = PROJECT_ROOT / "wordpress" / "output" / "training-plan"
+        training_plan_slugs = (
+            {p.stem for p in plan_dir.glob("*.html")} if plan_dir.is_dir() else set()
+        )
+        print(f"Loaded {len(training_plan_slugs)} staged race training guides (offline)")
+    else:
         try:
-            from training_plan_inventory import fetch_live_training_plan_slugs
-        except ModuleNotFoundError:
-            from scripts.training_plan_inventory import fetch_live_training_plan_slugs
-        training_plan_slugs = fetch_live_training_plan_slugs()
-    except Exception as e:
-        print(f"ERROR: Could not fetch live training-guide inventory: {e}")
-        return 1
-    print(f"Loaded {len(training_plan_slugs)} live race training guides")
+            try:
+                from training_plan_inventory import fetch_live_training_plan_slugs
+            except ModuleNotFoundError:
+                from scripts.training_plan_inventory import fetch_live_training_plan_slugs
+            training_plan_slugs = fetch_live_training_plan_slugs()
+        except Exception as e:
+            print(f"ERROR: Could not fetch live training-guide inventory: {e}")
+            return 1
+        print(f"Loaded {len(training_plan_slugs)} live race training guides")
 
     if args.slug:
         slugs = [args.slug]

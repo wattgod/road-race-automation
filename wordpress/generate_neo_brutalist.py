@@ -850,7 +850,7 @@ def normalize_race_data(data: dict) -> dict:
         logger.warning("[%s] Missing 'fondo_rating' — score will be 0, tier will be T4", slug)
     if not bor:
         # Scores still come from fondo_rating; only the per-dimension explanation
-        # PROSE is blank. Info-level — no road race ships biased_opinion_ratings.
+        # PROSE is blank. Info-level — unauthored road races omit biased_opinion_ratings.
         logger.info("[%s] No 'biased_opinion_ratings' — dimension scores use fondo_rating; explanation text blank", slug)
     if not course:
         logger.warning("[%s] Missing 'course_description' — course section will be empty", slug)

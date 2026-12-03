@@ -11,6 +11,7 @@ from fact_check_profiles import (
     compare_date,
     compare_race,
     auto_fix_race,
+    format_canonical_date,
     _safe_numeric,
     _extract_month_num,
     _month_distance,
@@ -209,7 +210,7 @@ class TestAutoFix:
         return path
 
     def test_fixes_stale_date(self, tmp_path, monkeypatch):
-        """Stale date is updated when month shift ≤ 2."""
+        """Stale ISO date is formatted to 'YYYY: Month D' when month shift <= 2."""
         path = self._make_race_file(tmp_path, "test-race",
                                      {"date_specific": "2025: July 10"})
         monkeypatch.setattr("fact_check_profiles.RACE_DATA_DIR", tmp_path / "race-data")
@@ -229,11 +230,103 @@ class TestAutoFix:
 
         fixes = auto_fix_race("test-race", comparison)
         assert len(fixes) == 1
-        assert "2026-07-12" in fixes[0]
+        assert "2026: July 12" in fixes[0]
 
-        # Verify file was updated
+        # Verify file was updated in Roadie's canonical format
         updated = json.loads(path.read_text())
-        assert updated["race"]["vitals"]["date_specific"] == "2026-07-12"
+        assert updated["race"]["vitals"]["date_specific"] == "2026: July 12"
+
+    def test_formats_single_digit_day_without_leading_zero(self, tmp_path, monkeypatch):
+        """ISO '2027-09-05' becomes '2027: September 5' and matches downstream consumers."""
+        import re
+        import sys
+        root = Path(__file__).resolve().parents[1]
+        sys.path.insert(0, str(root / "tests"))
+        sys.path.insert(0, str(root / "wordpress"))
+        sys.path.insert(0, str(root / "scripts"))
+        import test_dates
+        import endure_offer
+        import generate_race_dates
+
+        path = self._make_race_file(tmp_path, "test-race",
+                                     {"date_specific": "2026: September 6"})
+        monkeypatch.setattr("fact_check_profiles.RACE_DATA_DIR", tmp_path / "race-data")
+
+        comparison = {
+            "slug": "test-race",
+            "fields": {
+                "date_specific": {
+                    "classification": "STALE_DATE",
+                    "detail": "...",
+                    "profile": "2026: September 6",
+                    "scraped": "2027-09-05",
+                }
+            },
+            "summary": "STALE_DATE",
+        }
+
+        fixes = auto_fix_race("test-race", comparison)
+        assert len(fixes) == 1
+        formatted = json.loads(path.read_text())["race"]["vitals"]["date_specific"]
+        assert formatted == "2027: September 5"
+        assert any(re.search(p, formatted) for p in test_dates.VALID_DATE_PATTERNS)
+        assert endure_offer._DATE_RE.match(formatted) is not None
+        assert generate_race_dates.parse_date_specific(formatted) == "2027-09-05"
+
+    def test_enrichable_date_specific_formats_iso_to_canonical(self, tmp_path, monkeypatch):
+        """Empty date_specific enriched from ISO date writes 'YYYY: Month D'."""
+        path = self._make_race_file(tmp_path, "test-race", {"date_specific": ""})
+        monkeypatch.setattr("fact_check_profiles.RACE_DATA_DIR", tmp_path / "race-data")
+
+        comparison = {
+            "slug": "test-race",
+            "fields": {
+                "date_specific": {
+                    "classification": "ENRICHABLE",
+                    "detail": "...",
+                    "profile": "",
+                    "scraped": "2027-09-05",
+                }
+            },
+            "summary": "ENRICHABLE",
+        }
+
+        fixes = auto_fix_race("test-race", comparison)
+        assert len(fixes) == 1
+        updated = json.loads(path.read_text())
+        assert updated["race"]["vitals"]["date_specific"] == "2027: September 5"
+
+    @pytest.mark.parametrize("bad_date", ["TBD", "2027-02-30", "June 2027", "2027", ""])
+    def test_skips_unparseable_date_without_writing(self, tmp_path, monkeypatch, bad_date):
+        """Unparseable dates are skipped and never written as raw/broken strings."""
+        path = self._make_race_file(tmp_path, "test-race",
+                                     {"date_specific": "2026: July 10"})
+        monkeypatch.setattr("fact_check_profiles.RACE_DATA_DIR", tmp_path / "race-data")
+        original = path.read_text()
+
+        comparison = {
+            "slug": "test-race",
+            "fields": {
+                "date_specific": {
+                    "classification": "STALE_DATE",
+                    "detail": "...",
+                    "profile": "2026: July 10",
+                    "scraped": bad_date,
+                }
+            },
+            "summary": "STALE_DATE",
+        }
+
+        fixes = auto_fix_race("test-race", comparison)
+        assert any("SKIPPED" in f for f in fixes)
+        assert path.read_text() == original
+
+    def test_format_canonical_date_variants(self):
+        assert format_canonical_date("2027-09-05") == "2027: September 5"
+        assert format_canonical_date("2027: September 5") == "2027: September 5"
+        assert format_canonical_date("September 5, 2027") == "2027: September 5"
+        assert format_canonical_date("2027-02-30") is None
+        assert format_canonical_date("TBD") is None
 
     def test_rejects_large_month_shift(self, tmp_path, monkeypatch):
         """Date fix is skipped when month shift > 2."""

@@ -17,13 +17,11 @@ import sys
 from pathlib import Path
 
 RACE_DATA_DIR = Path(__file__).resolve().parent.parent / "race-data"
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "dimensions.json"
 
-# The 14 scoring criteria
-SCORE_FIELDS = [
-    "logistics", "length", "technicality", "elevation", "climate",
-    "altitude", "adventure", "prestige", "race_quality", "experience",
-    "community", "field_depth", "value", "expenses"
-]
+# The 14 Roadie Labs scoring criteria loaded from config/dimensions.json
+_config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+SCORE_FIELDS = [d["key"] for d in _config["dimensions"]]
 
 
 def expected_tier(score):

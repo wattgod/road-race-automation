@@ -247,12 +247,60 @@ def compare_race(slug: str) -> dict | None:
 # Auto-fix (safe fixes only)
 # ---------------------------------------------------------------------------
 
+_MONTH_NUM_MAP = {m.lower(): i + 1 for i, m in enumerate(MONTHS)}
+
+
+def format_canonical_date(raw_date) -> str | None:
+    """Format a verified date string into Roadie's canonical 'YYYY: Month D'.
+
+    Accepts ISO 'YYYY-MM-DD', canonical 'YYYY: Month D', or US 'Month D, YYYY'.
+    Returns None when the value cannot be parsed into a full calendar date.
+    """
+    if not raw_date:
+        return None
+    s = str(raw_date).strip()
+
+    iso_m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if iso_m:
+        try:
+            dt = datetime.strptime(s, "%Y-%m-%d")
+        except ValueError:
+            return None
+        return f"{dt.year}: {MONTHS[dt.month - 1]} {dt.day}"
+
+    canon_m = re.fullmatch(r"(\d{4}):\s*([A-Za-z]+)\s+(\d{1,2})", s)
+    if canon_m:
+        year, month_name, day = int(canon_m.group(1)), canon_m.group(2), int(canon_m.group(3))
+        month = _MONTH_NUM_MAP.get(month_name.lower())
+        if not month:
+            return None
+        try:
+            dt = datetime(year, month, day)
+        except ValueError:
+            return None
+        return f"{dt.year}: {MONTHS[dt.month - 1]} {dt.day}"
+
+    us_m = re.fullmatch(r"([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})", s)
+    if us_m:
+        month_name, day, year = us_m.group(1), int(us_m.group(2)), int(us_m.group(3))
+        month = _MONTH_NUM_MAP.get(month_name.lower())
+        if not month:
+            return None
+        try:
+            dt = datetime(year, month, day)
+        except ValueError:
+            return None
+        return f"{dt.year}: {MONTHS[dt.month - 1]} {dt.day}"
+
+    return None
+
+
 def auto_fix_race(slug: str, comparison: dict, dry_run: bool = False) -> list:
     """Apply safe auto-fixes based on comparison results.
 
     Only applies:
-    - STALE_DATE: update date if month shift ≤ 2
-    - ENRICHABLE: fill empty fields
+    - STALE_DATE: update date if month shift ≤ 2 (formatted as 'YYYY: Month D')
+    - ENRICHABLE: fill empty fields (date_specific formatted as 'YYYY: Month D')
 
     Never auto-fixes MISMATCH (lesson #33).
 
@@ -272,18 +320,25 @@ def auto_fix_race(slug: str, comparison: dict, dry_run: bool = False) -> list:
         cls = info["classification"]
         scraped = info["scraped"]
 
-        if cls == "STALE_DATE" and field == "date_specific":
-            # Guard: reject month shifts > 2
-            old_month = _extract_month_num(info["profile"])
-            new_month = _extract_month_num(str(scraped))
-            shift = _month_distance(old_month, new_month)
-            if shift > 2:
-                fixes.append(f"SKIPPED {field}: month shift {shift} too large")
+        if field == "date_specific" and cls in ("STALE_DATE", "ENRICHABLE"):
+            formatted = format_canonical_date(scraped)
+            if not formatted:
+                fixes.append(f"SKIPPED {field}: unparseable date {scraped!r}")
                 continue
 
-            fix_desc = f"date_specific: {info['profile']!r} -> {scraped!r}"
+            if cls == "STALE_DATE":
+                # Guard: reject month shifts > 2
+                old_month = _extract_month_num(info["profile"])
+                new_month = _extract_month_num(formatted)
+                shift = _month_distance(old_month, new_month)
+                if shift > 2:
+                    fixes.append(f"SKIPPED {field}: month shift {shift} too large")
+                    continue
+
+            old_label = repr(info["profile"]) if info.get("profile") else "(empty)"
+            fix_desc = f"date_specific: {old_label} -> {formatted!r}"
             if not dry_run:
-                vitals["date_specific"] = str(scraped)
+                vitals["date_specific"] = formatted
                 modified = True
             fixes.append(fix_desc)
 

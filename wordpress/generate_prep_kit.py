@@ -2542,7 +2542,7 @@ document.querySelectorAll('.rl-guide-accordion-trigger').forEach(function(btn){
     }
     html+='<div class="rl-pk-calc-result-row"><span class="rl-pk-calc-result-label">Duration Bracket</span>'+
       '<span class="rl-pk-calc-result-value">'+r.bracket+' ('+r.bracketLo+'-'+r.bracketHi+'g/hr)</span></div>';
-    html+='<p class="rl-pk-calc-result-note">'+r.note+'. Carb targets derived from W/kg intensity positioning within exercise physiology brackets (Jeukendrup 2014). Start low in training and build toward race-day targets. <a href="/fueling-methodology" style="color:var(--rl-color-signal-red);text-decoration:underline">How we calculate this</a></p>';
+    html+='<p class="rl-pk-calc-result-note">'+r.note+'. Carb targets derived from W/kg intensity positioning within exercise physiology brackets (Jeukendrup 2014). Start low in training and build toward race-day targets.</p>';
 
     /* Panel 2: HOUR-BY-HOUR RACE PLAN */
     if(plan&&plan.length>0){
