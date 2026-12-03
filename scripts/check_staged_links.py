@@ -250,7 +250,11 @@ def build_virtual_root(
         ab_js = web_dir / "rl-ab-tests.js"
         if ab_js.is_file():
             vroot["/ab/rl-ab-tests.js"] = ab_js
-            js_hash = hashlib.md5(ab_js.read_text(encoding="utf-8").encode()).hexdigest()[:8]
+            # Non-cryptographic cache-busting filename parity with wordpress/brand_tokens.py and scripts/push_wordpress.py
+            js_hash = hashlib.md5(  # nosemgrep: python.lang.security.insecure-hash-algorithms-md5.insecure-hash-algorithm-md5
+                ab_js.read_text(encoding="utf-8").encode(),
+                usedforsecurity=False,
+            ).hexdigest()[:8]
             vroot[f"/ab/rl-ab-tests.{js_hash}.js"] = ab_js
 
         for search_name in ("road-labs-search.js", "rl-search.css", "race-index.json"):
