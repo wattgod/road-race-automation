@@ -219,6 +219,19 @@ class TestCrossSellContent:
         assert "money-back" not in page_html and "money back" not in page_html
         assert "gravel bike" in page_html
 
+    def test_faq_endure_link_uses_endure_plan_utm_campaign(self, page_html):
+        faq_html = build_faq()
+        expected_url = (
+            "https://endurelabs.app/sign-up?"
+            "discipline=road&amp;interval=year&amp;"
+            "utm_source=roadie-labs&amp;utm_medium=courses&amp;utm_campaign=endure_plan"
+        )
+        assert "utm_campaign=endure_trial" not in faq_html
+        assert "utm_campaign=endure_trial" not in page_html
+        assert "utm_campaign=endure_plan" in faq_html
+        assert expected_url in faq_html
+        assert expected_url in page_html
+
 
 # ── Structure ─────────────────────────────────────────────────
 
