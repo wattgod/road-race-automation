@@ -1,16 +1,33 @@
 name: Link Check
 
-# Weekly dead-link sweep of the live site (born from the Jul 2026 whoops
-# audit: 5 dead nav/footer URLs sat on every page for ~3 months unnoticed).
-# A red run = something a visitor can click is broken.
-# Exit codes: 1 = dead links (broken for visitors); 2 = inconclusive (the
-# scan tripped SiteGround's WAF bot-challenge and could not verify) — both
-# are red, but 2 usually just needs a re-run, not a fix.
+# Offline staged link, asset, CSS font, and anchor check on every PR, push, and
+# weekly schedule. Mirrors deploy-roadie-site.yml's full SiteGround build so
+# broken internal links/assets fail CI before deploy rather than hitting
+# SiteGround's WAF (HTTP 202) from runner IPs.
+#
+# Optional manual live check (workflow_dispatch check_live=true) retains
+# scripts/check_links.py for ad-hoc verification against roadielabs.com.
 
 on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'wordpress/**'
+      - 'scripts/**'
+      - 'race-data/**'
+      - 'web/**'
+      - 'config/**'
+      - 'data/**'
   schedule:
     - cron: "0 12 * * 1"   # Mondays 12:00 UTC
   workflow_dispatch:
+    inputs:
+      check_live:
+        description: 'Also run live link check against roadielabs.com'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -18,20 +35,49 @@ permissions:
 jobs:
   check-links:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      STAGE: wordpress/output-site-stage
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: "3.12"
-      - name: Check live links (roadielabs.com)
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build staged site
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_index.py
+          python3 wordpress/generate_neo_brutalist.py --all --output-dir "$STAGE"
+          for g in state_hubs vs_pages tier_hubs calendar power_rankings; do
+            python3 "wordpress/generate_$g.py" --output-dir "$STAGE"
+          done
+          python3 wordpress/generate_prep_kit.py --all
+          python3 wordpress/generate_training_plan_pages.py --all
+          for g in methodology homepage about coaching consulting courses_page insights \
+                   training_plans legal_pages success_pages coaching_apply consult_intake \
+                   questionnaire exit_interview goals_2027 race_debrief; do
+            python3 "wordpress/generate_$g.py"
+          done
+          python3 scripts/build_search_page.py
+          cp wordpress/output/methodology.html "$STAGE"/methodology.html
+          python3 scripts/generate_sitemap.py
+          python3 wordpress/ab_experiments.py
+          python3 scripts/generate_markdown_profiles.py --offline
+
+      - name: Check staged internal links, anchors, and assets (offline)
+        run: python3 scripts/check_staged_links.py --stage-dir "$STAGE"
+
+      - name: Check live links (roadielabs.com, manual dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.check_live == true
         run: |
           status=0
           python3 scripts/check_links.py --max-urls 300 --delay 0.4 || status=$?
-          # Exit 2 = inconclusive: the WAF challenged this datacenter runner,
-          # so nothing was proven dead OR alive. Warn-and-pass — a red here
-          # would fire most weeks from runner IPs alone. The nightly immune
-          # scan from a residential IP is the authoritative challenge monitor.
           if [ "$status" = "2" ]; then
             echo "::warning::Link check INCONCLUSIVE — SiteGround WAF challenged the runner; dead-link status unverified this run"
             exit 0

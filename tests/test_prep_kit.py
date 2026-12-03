@@ -39,8 +39,9 @@ def test_prep_kit_road_credibility_and_links(slug: str, guide_sections):
     assert "Pathfinder Pro" not in html
     assert "45mm+" not in html
 
-    # Zero dead /tires/ links (no /tires/ generator exists on Roadie Labs)
+    # Zero dead /tires/ or /fueling-methodology links
     assert "/tires/" not in html
+    assert "/fueling-methodology" not in html
 
     # Authentic BRR road-bike-reviews links present
     assert "https://www.bicyclerollingresistance.com/road-bike-reviews" in html

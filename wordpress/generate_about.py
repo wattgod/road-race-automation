@@ -149,7 +149,7 @@ def build_who() -> str:
           </div>
         </div>
         <div class="rl-about-bio-sidebar">
-          <img src="/about/matti-avatar.png" alt="Matti — cartoon portrait" class="rl-about-bio-avatar" width="280" height="280" loading="lazy">
+          <img src="/coaching/img/matti-pizza-v67-roadie.webp" alt="Matti — cartoon portrait" class="rl-about-bio-avatar" width="720" height="960" loading="lazy">
           <div class="rl-about-bio-card">
             <div class="rl-about-bio-card-label">Background</div>
             <dl class="rl-about-bio-dl">

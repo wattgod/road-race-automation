@@ -209,3 +209,36 @@ class TestOrphansAndCiHardening:
 
         assert "set -o pipefail" in raw
         assert "python scripts/audit_citation_quality.py" in raw
+
+    def test_weekly_date_recheck_opens_gated_prs_with_validation(self):
+        wf_path = WORKFLOWS_DIR / "weekly-date-recheck.yml"
+        assert wf_path.exists()
+        raw = wf_path.read_text(encoding="utf-8")
+        parsed = yaml.safe_load(raw)
+
+        assert parsed["permissions"] == {"contents": "write", "pull-requests": "write"}
+        assert "persist-credentials: false" in raw
+        assert "fact_check_profiles.py --auto-fix" in raw
+        assert "generate_index.py" in raw
+        assert "generate_race_dates.py" in raw
+        assert "validate_profile.py --all" in raw
+        assert "audit_fabricated_claims.py" in raw
+        assert "validate_citations.py" in raw
+        assert "gh pr create" in raw
+        assert "gh issue create" not in raw
+        assert "gh pr merge" not in raw
+
+    def test_link_check_workflow_runs_offline_staged_check(self):
+        wf_path = WORKFLOWS_DIR / "link-check.yml"
+        assert wf_path.exists()
+        raw = wf_path.read_text(encoding="utf-8")
+        parsed = yaml.safe_load(raw)
+
+        assert parsed["permissions"] == {"contents": "read"}
+        triggers = parsed.get("on") or parsed.get(True)
+        assert "pull_request" in triggers
+        assert "push" in triggers
+        assert "schedule" in triggers
+        assert "workflow_dispatch" in triggers
+        assert "scripts/check_staged_links.py" in raw
+        assert "generate_neo_brutalist.py --all" in raw
