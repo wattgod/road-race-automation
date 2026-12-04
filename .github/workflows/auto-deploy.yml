@@ -1,14 +1,10 @@
-name: Auto-Deploy Roadie Labs Site
+name: Auto-Deploy Roadie Labs Site (Legacy SiteGround Rollback Only)
+
+# Production hosting moved to Cloudflare Pages via wattgod/endure-brand-sites.
+# Automatic push deploys to SiteGround are retired; this workflow is kept for
+# manual emergency rollback (workflow_dispatch) only.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'race-data/**'
-      - 'wordpress/**'
-      - 'web/**'
-      - 'config/**'
-      - 'data/**'
   workflow_dispatch:
 
 permissions:
