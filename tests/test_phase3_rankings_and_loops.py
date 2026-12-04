@@ -183,13 +183,8 @@ class TestOrphansAndCiHardening:
         # PyYAML parses top-level `on:` as boolean True in YAML 1.1
         triggers = parsed.get("on") or parsed.get(True)
         assert isinstance(triggers, dict)
-        assert "push" in triggers
+        assert "push" not in triggers
         assert "workflow_dispatch" in triggers
-        assert triggers["push"]["branches"] == ["main"]
-
-        paths = set(triggers["push"]["paths"])
-        for required in ("race-data/**", "wordpress/**", "web/**", "config/**", "data/**"):
-            assert required in paths, f"Missing auto-deploy path filter: {required}"
 
         assert parsed["permissions"] == {"contents": "read"}
         assert "secrets.GH_PAT" in raw
