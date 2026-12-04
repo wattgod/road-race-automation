@@ -35,7 +35,7 @@ def test_whistler_uses_current_2026_gran_fondo_facts() -> None:
     vitals = race["vitals"]
 
     assert vitals["date"] == "Saturday, September 12, 2026"
-    assert vitals["date_specific"] == "September 12, 2026 (Saturday)"
+    assert vitals["date_specific"] == "2027: September 11 (Saturday)"
     assert vitals["distance_km"] == 122
     assert vitals["distance_mi"] == 76
     assert vitals["elevation_m"] == 2300
@@ -43,7 +43,7 @@ def test_whistler_uses_current_2026_gran_fondo_facts() -> None:
     assert "6:20am" in vitals["start_format"]
     assert "4 supported rest stops" in vitals["feed_zones"]
     assert "CA$499" in vitals["entry_fee"]
-    assert race["eligibility"]["verified"] == "2026-08-15"
+    assert race["eligibility"]["verified"] == "2026-12-04"
 
 
 def test_whistler_records_current_2026_route_options() -> None:

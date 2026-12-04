@@ -34,7 +34,7 @@ def test_gfny_dominican_republic_uses_current_2026_course() -> None:
     race = _race()
     vitals = race["vitals"]
 
-    assert vitals["date_specific"] == "2026: September 13 (Sunday)"
+    assert vitals["date_specific"] == "2027: September 5 (Sunday)"
     assert vitals["distance_km"] == 144.6
     assert vitals["distance_mi"] == 89.9
     assert vitals["elevation_m"] == 647
@@ -43,7 +43,7 @@ def test_gfny_dominican_republic_uses_current_2026_course() -> None:
     assert "Caribbean Lake Park" in vitals["start_format"]
     assert "Long: 144.6 km" in vitals["route_options"][0]
     assert "Medium: 95.9 km" in vitals["route_options"][1]
-    assert race["eligibility"]["verified"] == "2026-08-15"
+    assert race["eligibility"]["verified"] == "2026-12-04"
 
 
 def test_gfny_dominican_republic_preserves_operational_limits() -> None:
