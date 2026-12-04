@@ -34,7 +34,7 @@ def test_whistler_uses_current_2026_gran_fondo_facts() -> None:
     race = _race()
     vitals = race["vitals"]
 
-    assert vitals["date"] == "Saturday, September 12, 2026"
+    assert vitals["date"] == "Saturday, September 11, 2027"
     assert vitals["date_specific"] == "2027: September 11 (Saturday)"
     assert vitals["distance_km"] == 122
     assert vitals["distance_mi"] == 76
