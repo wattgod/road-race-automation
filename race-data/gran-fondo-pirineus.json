@@ -12,8 +12,8 @@
       "location": "Camprodon, Girona, Spain",
       "location_badge": "Camprodon, Spain",
       "country": "Spain",
-      "date": "2026: June 28 (last held; no 2027 date published yet)",
-      "date_specific": "2026: June 28 (last held; no 2027 date published yet)",
+      "date": "2027: June 12",
+      "date_specific": "2027: June 12 (Saturday)",
       "field_size": null,
       "start_format": null,
       "registration": "https://web.rockthesport.com/es/event/gran-fondo-pirineus-2026",
@@ -261,7 +261,7 @@
     },
     "eligibility": {
       "status": "active",
-      "verified": "2026-07-24",
+      "verified": "2026-12-04",
       "source": "https://www.granfondo360.com/gfpirineus",
       "notes": "Fourth consecutive edition ran 28 June 2026 in Camprodon (debuted July 2023); curl-verified 200 (2026-07-24). No 2027 date published yet as of this writing. Corrected this wave: distance_km 143.2->144 (organizer/federation both publish 144 km; 143.2 appears to be a GPX-track measurement, not the advertised distance); cutoff_time corrected from the clearly-wrong '4 hours (must finish by 4:00 PM)' to the actual ~8-hour window (08:00 start, 16:00 close) for the long/medium routes; field_size changed from the placeholder 'N/A' to null since 2024 attendance reporting conflicts by source (Generalitat de Catalunya reports 600 for 2024; Blanquerna reports over 1,000 for the same 2024 edition) and no reliable 2026 figure exists; registration/entry_fee populated from RockTheSport/official regs. Via codex gpt-5.6-sol foreground research, editorial wave 5."
     }

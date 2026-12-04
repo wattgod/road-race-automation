@@ -36,7 +36,7 @@ def test_ciclobrava_uses_current_2026_identity_and_long_route() -> None:
 
     assert race["name"] == "La Ciclobrava by Lapierre"
     assert race["display_name"] == "La Ciclobrava by Lapierre"
-    assert vitals["date_specific"] == "2026: September 20"
+    assert vitals["date_specific"] == "2027: September 19 (Sunday)"
     assert vitals["distance_km"] == 150.0
     assert vitals["distance_mi"] == 93.2
     assert vitals["elevation_m"] == 1756
@@ -47,7 +47,7 @@ def test_ciclobrava_uses_current_2026_identity_and_long_route() -> None:
     assert "Romanyà" in vitals["route_options"][0]
     assert "La Ganga" in vitals["route_options"][0]
     assert "Montjuïc" in vitals["route_options"][0]
-    assert race["eligibility"]["verified"] == "2026-08-15"
+    assert race["eligibility"]["verified"] == "2026-12-04"
     assert "legacy sea-otter-ciclobrava slug" in race["eligibility"]["notes"]
 
 

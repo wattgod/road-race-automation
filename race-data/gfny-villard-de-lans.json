@@ -12,8 +12,8 @@
       "location": "Villard-de-Lans, Isere, France",
       "location_badge": "Villard-de-Lans, France",
       "country": "France",
-      "date": "Last held May 24, 2026; next edition TBD",
-      "date_specific": "Last held May 24, 2026; next edition TBD",
+      "date": "2027: May 23",
+      "date_specific": "2027: May 23 (Sunday)",
       "field_size": "1,000+ (2026, organizer-reported)",
       "start_format": null,
       "registration": "https://villarddelans.gfny.com/register/?lang=en",
@@ -22,7 +22,10 @@
       "cutoff_time": null,
       "lat": null,
       "lng": null,
-      "route_options": ["163.4 km / 3,973m (long, competitive)", "69.3 km / 1,782m (medium, noncompetitive)"]
+      "route_options": [
+        "163.4 km / 3,973m (long, competitive)",
+        "69.3 km / 1,782m (medium, noncompetitive)"
+      ]
     },
     "climate": {
       "primary": "Temperate",
@@ -227,8 +230,8 @@
     },
     "eligibility": {
       "status": "active",
-      "verified": "2026-07-24",
-      "source": "https://gfny.com/over-1000-riders-took-on-gfny-villard-de-lans-last-sunday/",
+      "verified": "2026-12-04",
+      "source": "https://villarddelans.gfny.com/?lang=en",
       "notes": "Fifth edition ran 24 May 2026 with over 1,000 riders; curl-verified 200 (2026-07-24). GFNY's race finder still lists Villard-de-Lans but without a confirmed future date; a third-party calendar (milesrepublic) tentatively shows May 2027, unconfirmed by the organizer as of this writing. Corrected vitals this wave: distance_km 96.6->163.4, elevation_m 1707->3973 (the on-file numbers matched neither GFNY's long nor medium course and understated the competitive race by ~67km/2,266m); date changed from '2026: May TBD' to '2027: TBD' since the 2026 edition already ran; history.founded corrected 2019->2022 (actual GFNY launch year, per the original announcement and Le Dauphine's inaugural-edition coverage). Via codex gpt-5.6-sol foreground research, editorial wave 5."
     }
   }
