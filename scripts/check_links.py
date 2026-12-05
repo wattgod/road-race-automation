@@ -56,6 +56,14 @@ EXTRA_URLS = [
 
 UA = "RoadieLabs-LinkCheck/1.0 (+https://roadielabs.com; weekly self-audit)"
 
+# Cloudflare rewrites a `mailto:` href server-side into
+# `/cdn-cgi/l/email-protection#<hash>` before the page reaches this crawler,
+# so the scheme-prefix skip below (which only matches the pre-rewrite
+# `mailto:` form) never catches it. The rewritten path only resolves through
+# Cloudflare's own edge JS in a real browser, so a bare crawler GET always
+# 404s — not a real dead link.
+SKIP_PATH_SUBSTRINGS = ("/cdn-cgi/l/email-protection",)
+
 # SiteGround's bot protection answers with HTTP 202 + an `sg-captcha` header
 # instead of the page (seen 2026-07-22: 18 false "dead" findings, all 202).
 # A 202 is never a real response from this static site, so exactly 202 is
@@ -81,6 +89,8 @@ class LinkExtractor(HTMLParser):
         for key in ("href", "src"):
             val = attr.get(key)
             if not val or val.startswith(("#", "mailto:", "tel:", "data:", "javascript:")):
+                continue
+            if any(sub in val for sub in SKIP_PATH_SUBSTRINGS):
                 continue
             url = urllib.parse.urljoin(SITE + "/", val)
             parsed = urllib.parse.urlparse(url)
