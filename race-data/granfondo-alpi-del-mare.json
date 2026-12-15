@@ -3,7 +3,7 @@
     "name": "L'Étape Mondovì by Tour de France",
     "slug": "granfondo-alpi-del-mare",
     "display_name": "L'Étape Mondovì by Tour de France (formerly Granfondo Alpi del Mare)",
-    "tagline": "",
+    "tagline": "A well-attended gran fondo through the Alta Langa and Monregalese hills",
     "vitals": {
       "distance_km": 110.5,
       "distance_mi": 68.7,
@@ -22,7 +22,10 @@
       "cutoff_time": "Not specified",
       "lat": null,
       "lng": null,
-      "route_options": ["110.5 km Granfondo", "60.35 km Cicloturistica"]
+      "route_options": [
+        "110.5 km Granfondo",
+        "60.35 km Cicloturistica"
+      ]
     },
     "climate": {
       "primary": "Temperate",

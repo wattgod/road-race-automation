@@ -3,7 +3,7 @@
     "name": "Trans Pyrenees Race",
     "slug": "trans-pyrenees-race",
     "display_name": "Trans Pyrenees Race",
-    "tagline": "",
+    "tagline": "A genuine self-supported ultra-distance Pyrenees crossing run by Lost Dot",
     "vitals": {
       "distance_km": 1800.0,
       "distance_mi": 1118.5,
@@ -22,7 +22,10 @@
       "cutoff_time": "9 days (finish cut-off October 3, 2026, 23:59 CEST)",
       "lat": null,
       "lng": null,
-      "route_options": ["Solo", "Pairs"]
+      "route_options": [
+        "Solo",
+        "Pairs"
+      ]
     },
     "climate": {
       "primary": "Temperate",

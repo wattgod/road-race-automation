@@ -3,7 +3,7 @@
     "name": "Tour of the Peak",
     "slug": "tour-of-the-peak",
     "display_name": "Tour of the Peak",
-    "tagline": "",
+    "tagline": "Peak District climbing on historic roads, undercut by the organizer's own inconsistent route data",
     "vitals": {
       "distance_km": 182.1,
       "distance_mi": 113.2,
@@ -22,7 +22,10 @@
       "cutoff_time": null,
       "lat": null,
       "lng": null,
-      "route_options": ["182.1 km Long", "95.6 km Medium"]
+      "route_options": [
+        "182.1 km Long",
+        "95.6 km Medium"
+      ]
     },
     "climate": {
       "primary": "Temperate",

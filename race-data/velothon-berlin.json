@@ -3,7 +3,7 @@
     "name": "VeloCity Berlin",
     "slug": "velothon-berlin",
     "display_name": "VeloCity Berlin",
-    "tagline": "",
+    "tagline": "Berlin's flat, fast closed-road city ride — officially suspended for 2025 and 2026, future uncertain but not declared dead",
     "vitals": {
       "distance_km": 100.0,
       "distance_mi": 62.1,
@@ -22,7 +22,10 @@
       "cutoff_time": "Long course (2024): minimum speed 25 km/h, 3:45 time limit",
       "lat": null,
       "lng": null,
-      "route_options": ["100 km long course (2024)", "60 km short course (2024)"]
+      "route_options": [
+        "100 km long course (2024)",
+        "60 km short course (2024)"
+      ]
     },
     "climate": {
       "primary": "Temperate",
