@@ -3,7 +3,7 @@
     "name": "Formosa 900",
     "slug": "formosa-900",
     "display_name": "Formosa 900",
-    "tagline": "",
+    "tagline": "A well-supported circumnavigation-of-Taiwan tour category, not one standardized race",
     "vitals": {
       "distance_km": 900.0,
       "distance_mi": 559.2,
@@ -22,7 +22,11 @@
       "cutoff_time": "8-9 riding days, varies by operator/itinerary",
       "lat": null,
       "lng": null,
-      "route_options": ["Standard 9-day loop", "8-day itinerary", "4-extremities themed routes"]
+      "route_options": [
+        "Standard 9-day loop",
+        "8-day itinerary",
+        "4-extremities themed routes"
+      ]
     },
     "climate": {
       "primary": "Temperate",

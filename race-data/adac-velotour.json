@@ -3,7 +3,7 @@
     "name": "ADAC Velotour (Eschborn-Frankfurt)",
     "slug": "adac-velotour",
     "display_name": "ADAC Velotour (Eschborn-Frankfurt)",
-    "tagline": "",
+    "tagline": "A major German amateur sportive on pro WorldTour roads with Taunus climbing",
     "vitals": {
       "distance_km": 97.0,
       "distance_mi": 60.3,
@@ -22,7 +22,11 @@
       "cutoff_time": "N/A",
       "lat": null,
       "lng": null,
-      "route_options": ["97 km Taunus Classic", "85 km Taunus Express", "42 km Skyline"]
+      "route_options": [
+        "97 km Taunus Classic",
+        "85 km Taunus Express",
+        "42 km Skyline"
+      ]
     },
     "climate": {
       "primary": "Temperate",

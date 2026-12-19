@@ -3,7 +3,7 @@
     "name": "Alpen Challenge Lenzerheide",
     "slug": "alpen-challenge-lenzerheide",
     "display_name": "Alpen Challenge Lenzerheide",
-    "tagline": "",
+    "tagline": "A real 25-edition-deep Swiss Alps gran fondo over the Albula, Splügen and Julier passes",
     "vitals": {
       "distance_km": 189.0,
       "distance_mi": 117.4,
@@ -22,7 +22,10 @@
       "cutoff_time": "Tiefencastel 17:00 / finish 17:30 (long route)",
       "lat": null,
       "lng": null,
-      "route_options": ["189 km Long", "115 km Short"]
+      "route_options": [
+        "189 km Long",
+        "115 km Short"
+      ]
     },
     "climate": {
       "primary": "Temperate",

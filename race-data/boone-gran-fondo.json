@@ -3,7 +3,7 @@
     "name": "Boone Gran Fondo",
     "slug": "boone-gran-fondo",
     "display_name": "Boone Gran Fondo",
-    "tagline": "",
+    "tagline": "Fun, scenic high-country gran fondo with timed segments and mountain challenges in cooler summer temps",
     "vitals": {
       "distance_km": 127.6,
       "distance_mi": 79.3,
@@ -22,7 +22,11 @@
       "cutoff_time": "10 mph progression-speed minimum, including stopped time",
       "lat": null,
       "lng": null,
-      "route_options": ["approximately 80 mi / 128 km Gran", "approximately 55 mi / 89 km Medio", "approximately 25 mi / 40 km Piccolo"]
+      "route_options": [
+        "approximately 80 mi / 128 km Gran",
+        "approximately 55 mi / 89 km Medio",
+        "approximately 25 mi / 40 km Piccolo"
+      ]
     },
     "climate": {
       "primary": "Temperate",
