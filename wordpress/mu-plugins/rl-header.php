@@ -79,6 +79,11 @@ header.site-header,
 
 .rl-site-header { padding: 16px 24px !important; border-bottom: 2px solid #333333 !important; background: #f5f5f0 !important; }
 .rl-site-header-inner { display: flex !important; align-items: center !important; justify-content: space-between !important; max-width: 960px !important; margin: 0 auto !important; }
+.rl-site-header-brand { display: flex !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 16px !important; row-gap: 0 !important; }
+.rl-powered-by,
+.rl-powered-by:link,
+.rl-powered-by:visited { color: #333333 !important; text-decoration: none !important; font-family: 'Sometype Mono', monospace !important; font-size: 10px !important; font-weight: 700 !important; letter-spacing: 1px !important; text-transform: uppercase !important; white-space: nowrap !important; }
+.rl-powered-by:hover { color: #1a1a1a !important; text-decoration: underline !important; }
 .rl-site-header-logo { display: inline-flex !important; align-items: center !important; gap: 10px !important; min-height: 44px !important; color: #1a1a1a !important; text-decoration: none !important; }
 .rl-site-header-mark { display: block !important; height: 48px !important; width: auto !important; flex: none !important; }
 .rl-site-header-wordmark { font-family: 'Sometype Mono', monospace !important; font-size: 17px !important; font-weight: 700 !important; letter-spacing: .08em !important; white-space: nowrap !important; }
@@ -110,6 +115,8 @@ header.site-header,
 .tp-hero-bar { opacity: 1 !important; transform: none !important; }
 
 @media (max-width: 600px) {
+  .rl-site-header-brand { flex-direction: column !important; align-items: flex-start !important; }
+  .rl-powered-by { font-size: 9px !important; }
   .rl-site-header { padding: 12px 16px !important; }
   .rl-site-header-inner { flex-wrap: wrap !important; justify-content: center !important; gap: 10px !important; }
   .rl-site-header-mark { height: 42px !important; }
@@ -152,10 +159,13 @@ function rl_shared_header_html() {
     ?>
 <header class="rl-site-header">
   <div class="rl-site-header-inner">
-    <a href="<?php echo $base; ?>/" class="rl-site-header-logo" aria-label="Roadie Labs">
-      <img class="rl-site-header-mark" src="/race/assets/rl-logo.svg?v=siped-1" alt="" width="14" height="48">
-      <span class="rl-site-header-wordmark" aria-hidden="true">ROADIE <span>LABS</span></span>
-    </a>
+    <div class="rl-site-header-brand">
+      <a href="<?php echo $base; ?>/" class="rl-site-header-logo" aria-label="Roadie Labs">
+        <img class="rl-site-header-mark" src="/race/assets/rl-logo.svg?v=siped-1" alt="" width="14" height="48">
+        <span class="rl-site-header-wordmark" aria-hidden="true">ROADIE <span>LABS</span></span>
+      </a>
+      <a href="https://endurelabs.app/" class="rl-powered-by">Powered by Endurelabs</a>
+    </div>
     <nav class="rl-site-header-nav">
       <div class="rl-site-header-item">
         <a href="<?php echo $base; ?>/road-races/"<?php echo $aria('races'); ?>>RACES</a>
