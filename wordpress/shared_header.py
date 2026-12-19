@@ -9,6 +9,11 @@ and coaching apply pages.
 from __future__ import annotations
 
 SITE_BASE_URL = "https://roadielabs.com"
+# "Powered by Endurelabs" beside the logo: a plain, crawlable link to the
+# Endure Labs home page (Matti, 2026-12-19). No query string, so search
+# engines credit endurelabs.app itself.
+ENDURE_URL = "https://endurelabs.app/"
+POWERED_BY_HTML = f'<a href="{ENDURE_URL}" class="rl-powered-by">Powered by Endurelabs</a>'
 
 LOGO_MARK_HTML = '<img class="rl-site-header-mark" src="/race/assets/rl-logo.svg?v=siped-1" alt="" width="14" height="48">'
 # Timing Slip glyph tile (Nov 2026): the mark on a raised paper tile, turned
@@ -38,10 +43,13 @@ def get_site_header_html(active: str | None = None) -> str:
 
     return f'''<header class="rl-site-header">
   <div class="rl-site-header-inner">
-    <a href="{SITE_BASE_URL}/" class="rl-site-header-logo" aria-label="Roadie Labs">
-      {LOGO_TILE_HTML}
-      <span class="rl-site-header-wordmark" aria-hidden="true">ROADIE <span>LABS</span></span>
-    </a>
+    <div class="rl-site-header-brand">
+      <a href="{SITE_BASE_URL}/" class="rl-site-header-logo" aria-label="Roadie Labs">
+        {LOGO_TILE_HTML}
+        <span class="rl-site-header-wordmark" aria-hidden="true">ROADIE <span>LABS</span></span>
+      </a>
+      {POWERED_BY_HTML}
+    </div>
     <button class="rl-site-header-toggle" type="button" aria-controls="rl-site-header-nav" aria-expanded="false" aria-label="Open navigation">
       <span></span><span></span><span></span>
     </button>
@@ -80,6 +88,9 @@ def get_site_header_css() -> str:
 /* ── Site Header ──────────────────────────────────────── */
 .rl-site-header { position: sticky; top: 0; z-index: 900; padding: 14px 24px; border-bottom: 1px solid var(--rl-color-dark-navy); background: var(--rl-color-cool-white); }
 .rl-site-header-inner { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; }
+.rl-site-header-brand { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; row-gap: 0; }
+.rl-powered-by { color: var(--rl-color-dark-navy); opacity: .75; text-decoration: none; font-family: var(--rl-font-data); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; transition: color 0.2s, opacity 0.2s; }
+.rl-powered-by:hover { color: var(--rl-color-orange); opacity: 1; }
 .rl-site-header-logo { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; color: var(--rl-color-dark-navy); text-decoration: none; }
 .rl-site-header-tile { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--rl-radius-md); transform: rotate(-4deg); background: var(--rl-gradient-raised); box-shadow: var(--rl-shadow-raised-sm); }
 .rl-site-header-mark { display: block; height: 34px; width: auto; flex: none; }
@@ -113,6 +124,8 @@ def get_site_header_css() -> str:
   .rl-site-header-inner { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   .rl-site-header-mark { height: 42px; }
   .rl-site-header-wordmark { font-size: 14px; }
+  .rl-site-header-brand { flex-direction: column; align-items: flex-start; }
+  .rl-powered-by { font-size: 9px; margin-top: -4px; }
   .rl-site-header-toggle { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
   .rl-site-header-nav { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; border-top: 2px solid var(--rl-color-dark-navy); padding-top: 8px; }
   .rl-site-header-nav.is-open { display: flex; }
