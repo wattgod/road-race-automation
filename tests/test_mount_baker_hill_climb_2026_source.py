@@ -34,7 +34,7 @@ def test_mount_baker_uses_current_2026_race_facts() -> None:
     race = _race()
     vitals = race["vitals"]
 
-    assert vitals["date_specific"] == "2026: September 13"
+    assert vitals["date_specific"] == "2027: September 12"
     assert vitals["distance_mi"] == 22.0
     assert vitals["distance_km"] == 35.4
     assert vitals["elevation_ft"] == 4462.0
