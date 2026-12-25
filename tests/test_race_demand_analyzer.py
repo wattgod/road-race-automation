@@ -561,10 +561,10 @@ class TestAnalyzeRaceDemands:
         """Verify every dimension for letape-du-tour."""
         data = _load_race("letape-du-tour")
         demands = analyze_race_demands(data)
-        assert demands["durability"] == 6
+        assert demands["durability"] == 4  # 95.7mi
         assert demands["climbing"] == 10
         assert demands["vo2_power"] == 9
-        assert demands["threshold"] == 8  # 105.6mi -> 7, climbing=5 >= 3 -> +1 = 8
+        assert demands["threshold"] == 8  # 95.7mi -> 7, climbing=5 >= 3 -> +1 = 8
         assert demands["technical"] == 8  # descent_technicality=4 -> 8
         assert demands["heat_resilience"] == 7
         assert demands["altitude"] == 10  # altitude=5 -> 10
