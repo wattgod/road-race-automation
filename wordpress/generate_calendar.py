@@ -507,7 +507,7 @@ body {{ margin: 0; background: var(--rl-color-cool-white); }}
     <h2>Pick a {year} Target. Build the Block in Endure.</h2>
     <p>Structured road training built around your race date, elevation profile, and weekly hours.</p>
     <a href="{esc(endure_signup_url(medium='calendar', content=f'calendar-{year}'))}" class="rl-cal-endure-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="calendar" data-ga-race="" data-ga-label="calendar_{year}">Train in Endure &mdash; 14 Days Free &rarr;</a>
-    <p class="rl-cal-endure-terms">$24/month after 14 days free. Card required. Cancel online before your trial ends to avoid a charge.</p>
+    <p class="rl-cal-endure-terms">14 days free, no card required. Nothing is charged when the trial ends unless you choose a plan: $24/month or $199/year.</p>
   </section>
 
   <section class="rl-cal-cta">

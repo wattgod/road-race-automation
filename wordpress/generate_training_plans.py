@@ -364,7 +364,7 @@ def build_pricing() -> str:
       <div class="rl-tp-pricing-header">Endure Labs Training Plan</div>
       <div class="rl-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} after 14-day free trial</span></div>
       <ul class="rl-tp-pricing-list">
-        <li>14-day free trial. Card required; cancel before the trial ends to avoid a charge</li>
+        <li>14-day free trial. No card required; nothing is charged unless you choose a plan</li>
         <li>Adaptive road training plan built for your target event, hours, and current fitness</li>
         <li>Daily readiness check-ins that adjust sessions when fatigue, sleep, or life shifts</li>
         <li>Structured workouts with power, heart rate, or RPE targets</li>
@@ -405,7 +405,7 @@ FAQ_ITEMS = [
     ),
     (
         "How much does Endure Labs cost?",
-        f"Start with a 14-day free trial (card required). After the trial, Endure Labs is {ENDURE_PRICE_LINE} or {ENDURE_ANNUAL_PRICE}. Cancel online before your trial ends to avoid a charge.",
+        f"Start with a 14-day free trial, no card required. Nothing is charged when it ends unless you choose a plan: {ENDURE_PRICE_LINE} or {ENDURE_ANNUAL_PRICE}.",
     ),
     (
         "Is this coaching?",

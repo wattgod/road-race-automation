@@ -827,7 +827,7 @@ body {{ margin: 0; background: var(--rl-color-paper); }}
     <h2>Racing in {esc(state)}?</h2>
     <p>Train for any {esc(state)} road race in Endure &mdash; structured workouts matched to your race date, terrain, and weekly hours.</p>
     <a href="{esc(endure_signup_url(medium='state-hub', content=f'best-road-races-{_slugify(state)}'))}" class="rl-state-cta-btn" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="state-hub" data-ga-race="" data-ga-label="state_hub_{esc(_slugify(state))}">Train in Endure &mdash; 14 Days Free &rarr;</a>
-    <p style="font-size:11px;color:var(--rl-color-graphite);margin-top:8px">$24/month after 14 days free. Card required. Cancel online before your trial ends to avoid a charge.</p>
+    <p style="font-size:11px;color:var(--rl-color-graphite);margin-top:8px">14 days free, no card required. Nothing is charged when the trial ends unless you choose a plan: $24/month or $199/year.</p>
   </section>
 
   <footer class="rl-state-footer">
