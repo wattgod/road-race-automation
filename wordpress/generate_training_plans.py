@@ -362,7 +362,7 @@ def build_pricing() -> str:
   <div class="rl-tp-pricing-wrap">
     <div class="rl-tp-pricing-card">
       <div class="rl-tp-pricing-header">Endure Labs Training Plan</div>
-      <div class="rl-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} after 14-day free trial</span></div>
+      <div class="rl-tp-price">{ENDURE_ANNUAL_PRICE}<span> ({ENDURE_ANNUAL_PER_MONTH} billed annually) or {ENDURE_PRICE_SHORT} if you choose a plan after the 14-day free trial</span></div>
       <ul class="rl-tp-pricing-list">
         <li>14-day free trial. No card required; nothing is charged unless you choose a plan</li>
         <li>Adaptive road training plan built for your target event, hours, and current fitness</li>
@@ -1360,7 +1360,7 @@ def build_jsonld() -> str:
   "@context": "https://schema.org",
   "@type": "Product",
   "name": "Endure Labs Road Cycling Training Plan",
-  "description": "Adaptive road cycling training plan built from your schedule, fitness, and target event in Endure Labs. 14-day free trial, then $24/month or $199/year.",
+  "description": "Adaptive road cycling training plan built from your schedule, fitness, and target event in Endure Labs. 14-day free trial, no card required. $24/month or $199/year if you choose a plan.",
   "brand": {{
     "@type": "Organization",
     "name": "Endure Labs",
@@ -1412,11 +1412,11 @@ def generate_training_page(external_assets: dict = None) -> str:
 
     meta_desc = (
         "Adaptive road cycling training plans built for your goal race in Endure Labs. "
-        f"14-day free trial, then {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE})."
+        f"14-day free trial, no card required. {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE}) if you choose a plan."
     )
 
     og_tags = f'''<meta property="og:title" content="Road Training Plans | Endure Labs &times; Roadie Labs">
-  <meta property="og:description" content="Adaptive road cycling training plans in Endure Labs. 14-day free trial, then {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE}). Structured workouts, readiness check-ins, fueling, and strength.">
+  <meta property="og:description" content="Adaptive road cycling training plans in Endure Labs. 14-day free trial, no card required. {ENDURE_PRICE_SHORT} (or {ENDURE_ANNUAL_PRICE}) if you choose a plan. Structured workouts, readiness check-ins, fueling, and strength.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{esc(canonical_url)}">
   <meta property="og:image" content="{SITE_BASE_URL}/og/homepage.jpg">
@@ -1425,7 +1425,7 @@ def generate_training_page(external_assets: dict = None) -> str:
   <meta property="og:site_name" content="Roadie Labs">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Road Training Plans | Endure Labs &times; Roadie Labs">
-  <meta name="twitter:description" content="Adaptive road cycling training plans in Endure Labs. 14-day free trial, then {ENDURE_PRICE_SHORT}.">
+  <meta name="twitter:description" content="Adaptive road cycling training plans in Endure Labs. 14-day free trial, no card required. {ENDURE_PRICE_SHORT} if you choose a plan.">
   <meta name="twitter:image" content="{SITE_BASE_URL}/og/homepage.jpg">'''
 
     preload = get_preload_hints()

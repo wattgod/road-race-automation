@@ -280,7 +280,7 @@ MANUAL_ENTRIES = [
      "The definitive road cycling guide: bike setup, training, nutrition, race strategy, and everything between the start and finish line.",
      None, "road cycling guide"),
     (5016, "page", "training-plans",
-     "Adaptive road cycling training plans built for your goal race in Endure Labs. 14-day free trial, then $24/mo (or $199/yr).",
+     "Adaptive road cycling training plans built for your goal race in Endure Labs. 14-day free trial, no card required. $24/mo (or $199/yr) if you choose a plan.",
      "Road cycling training plans built for your goal race. 16-week periodized programs with race-specific prep.",
      "road cycling training plans"),
     (5017, "page", "questionnaire",
