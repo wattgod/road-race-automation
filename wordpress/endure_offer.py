@@ -33,7 +33,7 @@ ENDURE_PRICE_LINE = "$24/month"
 ENDURE_ANNUAL_PRICE = "$199/yr"
 ENDURE_ANNUAL_PER_MONTH = "$16.58/mo"
 ENDURE_CTA_PRICE = "$24/MO"
-ENDURE_TRIAL_NOTE = "14-day free trial \u00b7 $24/mo after (or $199/yr)"
+ENDURE_TRIAL_NOTE = "14-day free trial, no card required \u00b7 $24/mo or $199/yr if you choose a plan"
 ENDURE_TERMS_SHORT = (
     "14-day free trial, no card required. Nothing is charged when it ends "
     "unless you choose a plan: $24/mo or $199/yr."
