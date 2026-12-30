@@ -240,7 +240,7 @@ OFFER = {
     # for Roadie Labs would be a dead product, not a dead link, which is the
     # same failure this task's spec forbids.
     "plans": [
-        {"key": "race", "price": f"Endure Labs: {ENDURE_PRICE_SHORT} after a 14-day free trial",
+        {"key": "race", "price": f"Endure Labs: {ENDURE_PRICE_SHORT} if you choose a plan after the 14-day free trial",
          "cta": f"Train for {NEXT} in Endure", "cta_href": endure_signup_url(medium="goals", content="goals_2027")},
     ],
     "decline": "Just the poster, thanks",

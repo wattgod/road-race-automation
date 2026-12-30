@@ -577,7 +577,7 @@ def build_form_html() -> str:
     return '''
   <div class="tp-questionnaire-hero">
     <h1>Start Your Road Plan in Endure Labs</h1>
-    <p>Adaptive road cycling plans built around your race, your weekly hours, and your current fitness &mdash; ''' + ENDURE_PRICE_SHORT + ''' after a 14-day free trial (or ''' + ENDURE_ANNUAL_PRICE + ''').</p>
+    <p>Adaptive road cycling plans built around your race, your weekly hours, and your current fitness &mdash; ''' + ENDURE_PRICE_SHORT + ''' (or ''' + ENDURE_ANNUAL_PRICE + ''') if you choose a plan after the 14-day free trial.</p>
     <p style="margin-top:1rem;"><a id="rl-endure-handoff-btn" href="''' + endure_signup_url(medium="questionnaire", content="questionnaire_hero") + '''" class="gg-submit-btn" style="display:inline-block;width:auto;padding:0.9rem 1.8rem;text-decoration:none;" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="questionnaire" data-ga-race="" data-ga-label="questionnaire_hero">Start Free 14-Day Trial in Endure &rarr;</a></p>
     <p style="margin-top:0.75rem;font-size:0.8rem;">''' + ENDURE_TERMS_SHORT + ''' Existing 4-week custom plan subscriber? <a href="/plan/manage">Manage your plan here</a>.</p>
   </div>
@@ -586,7 +586,7 @@ def build_form_html() -> str:
     <div class="gg-form-header">
       <span class="gg-form-badge">Endure Labs &times; Roadie Labs</span>
       <h2>Train in Endure Labs (''' + ENDURE_PRICE_SHORT + ''')</h2>
-      <p>New training plans now run in Endure Labs (14 days free, then ''' + ENDURE_PRICE_SHORT + ''' or ''' + ENDURE_ANNUAL_PRICE + '''). Start above, or manage an existing 4-week custom plan at <a href="/plan/manage">/plan/manage</a>.</p>
+      <p>New training plans now run in Endure Labs (14 days free, no card required; ''' + ENDURE_PRICE_SHORT + ''' or ''' + ENDURE_ANNUAL_PRICE + ''' if you choose a plan). Start above, or manage an existing 4-week custom plan at <a href="/plan/manage">/plan/manage</a>.</p>
     </div>
 
     <form id="gg-training-form">

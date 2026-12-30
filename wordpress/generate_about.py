@@ -206,7 +206,7 @@ def build_ctas() -> str:
       <div class="rl-about-ctas">
         <div class="rl-about-cta">
           <h3>Training Plans</h3>
-          <p>Race-specific adaptive training in Endure Labs. {ENDURE_PRICE_SHORT} after a 14-day free trial.</p>
+          <p>Race-specific adaptive training in Endure Labs. {ENDURE_PRICE_SHORT} if you choose a plan after the 14-day free trial.</p>
           <a href="{endure_signup_url(medium='about', content='about_cta')}" class="rl-about-cta-btn rl-about-cta-btn--gold" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="about" data-ga-race="" data-ga-label="about_training_plans" data-ab="training_cta_btn">TRAIN IN ENDURE</a>
         </div>
         <div class="rl-about-cta">
