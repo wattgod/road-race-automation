@@ -3980,7 +3980,7 @@ def build_custom_plan_offer(rd: dict) -> str:
   <div class="rl-approved-inner rl-offer-action">
     <a class="rl-plan-cta" href="{esc(endure_href)}" data-cta="endure_plan" data-ga="endure_plan_click" data-ga-surface="race-page" data-ga-race="{esc(rd['slug'])}" data-ga-label="race_page_{esc(rd['slug'])}" data-endure-plan>{esc(ENDURE_RACE_CTA.upper())} &rarr;</a>
     <span class="rl-offer-price">$24/MONTH &middot; 14 DAYS FREE</span>
-    <span class="rl-offer-terms">14 days free. Card required. Cancel online before your trial ends to avoid a charge.</span>
+    <span class="rl-offer-terms">14 days free, no card required. Nothing is charged when the trial ends unless you choose a plan.</span>
   </div>
 </section>'''
 

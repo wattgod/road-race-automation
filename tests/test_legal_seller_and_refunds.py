@@ -79,11 +79,11 @@ class TestTrainingPlanRefund:
 
         pricing = build_pricing()
         assert "14-day free trial" in pricing
-        assert "cancel before the trial ends" in pricing.lower()
-        assert any("14-day free trial" in a and "cancel" in a.lower() for _, a in FAQ_ITEMS)
+        assert "no card required" in pricing.lower()
+        assert any("14-day free trial" in a and "no card required" in a.lower() for _, a in FAQ_ITEMS)
         cta = build_cta({"name": "Test Race", "slug": "test-race"})
         assert "14-day free trial" in cta
-        assert "cancel before the trial ends" in cta.lower()
+        assert "no card required" in cta.lower()
 
     def test_terms_rule_matches(self, terms):
         rule = _refund_rule(terms, "training-plans")
