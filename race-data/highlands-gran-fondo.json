@@ -3,7 +3,7 @@
     "name": "Highlands Gran Fondo",
     "slug": "highlands-gran-fondo",
     "display_name": "Highlands Gran Fondo",
-    "tagline": "",
+    "tagline": "A sold-out New Jersey Highlands climb to the state's highest point, with an enforced progression-speed cutoff",
     "vitals": {
       "distance_km": 166.57,
       "distance_mi": 103.5,
@@ -23,9 +23,21 @@
       "lat": null,
       "lng": null,
       "route_options": [
-        {"name": "Gran", "distance_km": 166.57, "elevation_m": 2297},
-        {"name": "Medio", "distance_km": 101.4, "elevation_m": 1358},
-        {"name": "Piccolo", "distance_km": 57.9, "elevation_m": 794}
+        {
+          "name": "Gran",
+          "distance_km": 166.57,
+          "elevation_m": 2297
+        },
+        {
+          "name": "Medio",
+          "distance_km": 101.4,
+          "elevation_m": 1358
+        },
+        {
+          "name": "Piccolo",
+          "distance_km": 57.9,
+          "elevation_m": 794
+        }
       ]
     },
     "climate": {

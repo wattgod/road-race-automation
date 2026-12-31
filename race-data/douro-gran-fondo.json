@@ -3,7 +3,7 @@
     "name": "Love Tiles Douro Granfondo",
     "slug": "douro-gran-fondo",
     "display_name": "Love Tiles Douro Granfondo",
-    "tagline": "",
+    "tagline": "Portuguese granfondo blending Douro climbs with wine-country scenery",
     "vitals": {
       "distance_km": 140.3,
       "distance_mi": 87.2,
@@ -22,7 +22,11 @@
       "cutoff_time": "16:00 (approx. 7 hours for the longest route)",
       "lat": null,
       "lng": null,
-      "route_options": ["140.3 km Granfondo", "105.4 km Mediofondo", "71.1 km Minifondo"]
+      "route_options": [
+        "140.3 km Granfondo",
+        "105.4 km Mediofondo",
+        "71.1 km Minifondo"
+      ]
     },
     "climate": {
       "primary": "Temperate",

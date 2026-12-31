@@ -3,7 +3,7 @@
     "name": "Sierra Nevada Límite Gran Fondo",
     "slug": "sierra-nevada-limite",
     "display_name": "Sierra Nevada Límite Gran Fondo",
-    "tagline": "",
+    "tagline": "A short, brutally vertical Sierra Nevada fondo with a real 2027 date and a route page that still needs cleanup",
     "vitals": {
       "distance_km": 119.0,
       "distance_mi": 73.9,
@@ -22,7 +22,9 @@
       "cutoff_time": "15:30 finish closure (7 hours 30 minutes after the 08:00 start); intermediate closures begin at 10:15 in the current aid-station table",
       "lat": null,
       "lng": null,
-      "route_options": ["119 km Gran Fondo"]
+      "route_options": [
+        "119 km Gran Fondo"
+      ]
     },
     "climate": {
       "primary": "Temperate",

@@ -3,7 +3,7 @@
     "name": "UCI Gran Fondo Colombia",
     "slug": "gran-fondo-medellin",
     "display_name": "UCI Gran Fondo Colombia (Medellín)",
-    "tagline": "",
+    "tagline": "A high-altitude Andean UCI qualifier in Medellín",
     "vitals": {
       "distance_km": 120.0,
       "distance_mi": 74.6,
@@ -22,7 +22,9 @@
       "cutoff_time": "N/A",
       "lat": null,
       "lng": null,
-      "route_options": ["120 km"]
+      "route_options": [
+        "120 km"
+      ]
     },
     "climate": {
       "primary": "Temperate",
@@ -297,6 +299,9 @@
       "verified": "2026-07-24",
       "source": "https://ucigranfondoworldseries.com/en/uci-gran-fondo-colombia-2026/",
       "notes": "Confirmed active as UCI Gran Fondo Colombia, Medellín, 29 November 2026 (corrected from October TBD previously on file). No distinct 2026 event officially named plain 'Gran Fondo Medellín' was found; this profile now describes the confirmed UCI event and is not confirmed to be a direct continuation of the earlier, separately branded Nairo Quintana-associated race of a similar name — see biased_opinion for the honest disclosure. Verified 2026-07-24 via codex gpt-5.6-sol foreground research as part of the Roadie Labs editorial wave 3."
+    },
+    "catalog_flags": {
+      "duplicate_of": "granfondo-colombia"
     }
   }
 }
